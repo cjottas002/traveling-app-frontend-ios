@@ -1,0 +1,6 @@
+{
+  "images" : [
+    { "filename" : "splash_image.jpg", "idiom" : "universal" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}
