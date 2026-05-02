@@ -25,11 +25,10 @@ struct OnboardingScreen: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .ignoresSafeArea()
+        // Sin ignoresSafeArea: cada pagina dibuja la foto via .background y
+        // expone su contenido respetando los insets del sistema.
     }
 
-    /// Mirrors Android: skip AND login-from-last-page both mark onboarding as
-    /// done and navigate to login.
     private func finishOnboarding() {
         onboardingStorage.hasSeenOnboarding = true
         router.go(to: .login)

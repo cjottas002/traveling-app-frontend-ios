@@ -24,26 +24,32 @@ struct TravelPrimaryButton: View {
         Button(action: action) {
             Text(titleKey)
                 .font(AppTypography.chromeButton)
-                .foregroundStyle(foreground.opacity(isEnabled ? 1 : 0.4))
+                .foregroundStyle(currentForeground)
                 .frame(maxWidth: .infinity)
                 .frame(height: AppDimens.buttonHeight)
                 .background(
                     RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous)
-                        .fill(background.opacity(isEnabled ? 1 : 0.4))
+                        .fill(currentBackground)
                 )
         }
         .disabled(!isEnabled)
         .buttonStyle(.plain)
     }
 
-    private var background: Color {
+    /// Usamos un par de colores HIG explicito para el disabled (fondo gris
+    /// `tertiaryFill` + texto `secondaryLabel`) en vez de multiplicar la
+    /// version activa por 0.4: ese truco se ve regular sobre superficies
+    /// claras (queda un blob fantasma con texto medio borrado).
+    private var currentBackground: Color {
+        guard isEnabled else { return colors.tertiaryFill }
         switch variant {
         case .ink:   return colors.ink
         case .ember: return colors.ember
         }
     }
 
-    private var foreground: Color {
+    private var currentForeground: Color {
+        guard isEnabled else { return colors.secondaryLabel }
         switch variant {
         case .ink:   return colors.bone
         case .ember: return .white
