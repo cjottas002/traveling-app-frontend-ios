@@ -38,7 +38,7 @@ struct TravelEditorialTitle: View {
             Text(leadKey)
                 .font(leadFont)
                 .foregroundStyle(leadFg)
-            + Text(" ")
+            + Text(verbatim: " ")
                 .font(leadFont)
             + Text(emphasisKey)
                 .font(emphasisFont)

@@ -91,7 +91,7 @@ struct OnboardingPageView: View {
 
     private var locLabel: some View {
         HStack(spacing: 0) {
-            Text("—  ")
+            Text(verbatim: "—  ")
                 .font(AppTypography.monoEyebrowSm)
                 .foregroundStyle(colors.ember)
             Text(page.locKey)
