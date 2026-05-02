@@ -13,7 +13,7 @@ struct HomeScreen: View {
                 Image(systemName: "airplane")
                     .font(.system(size: 64))
                     .foregroundStyle(colors.bone)
-                AppText(
+                TravelText(
                     key: "app_name",
                     style: AppTypography.displayLargeTitle,
                     color: colors.bone

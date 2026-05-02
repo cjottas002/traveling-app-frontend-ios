@@ -5,7 +5,7 @@ import SwiftUI
 /// las pantallas llamen a `.font(.system(...))` o usen colores SwiftUI
 /// crudos: todo el texto pasa por aqui o por uno de los wrappers
 /// editoriales que se construiran sobre esto.
-struct AppText: View {
+struct TravelText: View {
     @Environment(\.appColors) private var colors
 
     let key: LocalizedStringKey
@@ -25,9 +25,9 @@ struct AppText: View {
 
 #Preview("App Text") {
     VStack(alignment: .leading, spacing: AppSpacing.sm) {
-        AppText(key: "login", style: AppTypography.displayAuth)
-        AppText(key: "onboarding1_title", style: AppTypography.displayCardTitle)
-        AppText(key: "onboarding1_main_text", style: AppTypography.bodyDefault)
+        TravelText(key: "login", style: AppTypography.displayAuth)
+        TravelText(key: "onboarding1_title", style: AppTypography.displayCardTitle)
+        TravelText(key: "onboarding1_main_text", style: AppTypography.bodyDefault)
     }
     .padding()
     .travelingAppTheme()

@@ -5,7 +5,7 @@ import SwiftUI
 /// - Inactivo: punto 6 × 6 redondo, color `separator` (sobre paper) o
 ///   bone tintado al pasar `inactiveColor` explicito (sobre hero ink).
 /// Anima ancho y color en ~300 ms.
-struct PagerIndicator: View {
+struct TravelPagerIndicator: View {
     @Environment(\.appColors) private var colors
 
     let pageCount: Int
@@ -30,9 +30,9 @@ struct PagerIndicator: View {
 
 #Preview("Pager Indicator") {
     VStack(spacing: AppSpacing.lg) {
-        PagerIndicator(pageCount: 3, currentPage: 0)
-        PagerIndicator(pageCount: 3, currentPage: 1)
-        PagerIndicator(
+        TravelPagerIndicator(pageCount: 3, currentPage: 0)
+        TravelPagerIndicator(pageCount: 3, currentPage: 1)
+        TravelPagerIndicator(
             pageCount: 3,
             currentPage: 2,
             inactiveColor: MeridianColor.bone.opacity(0.3)

@@ -1,14 +1,29 @@
 import SwiftUI
 
-/// Slide individual del onboarding Meridian. El padre (`OnboardingScreen`)
-/// es quien lleva el estado del pager y pasa los closures de accion. Layout:
-/// `GeometryReader` da el ancho exacto y el bloque de contenido recibe un
-/// ancho **fijo** de `width - 2 * screenHorizontal` para que ningun hijo
-/// pueda escaparse del contenedor.
+/// Slide individual del onboarding Meridian. Replica el HTML de la spec:
 ///
-/// El boton final es **ember** (CTA del onboarding en Meridian); el boton
-/// "Siguiente" intermedio tambien es ember. El "Saltar" es secundario sobre
-/// fondo translucido.
+/// ```
+/// ┌──────────────────────────────────────┐
+/// │ — SAHARA · ERG CHEBBI                │  loc top-left, mono
+/// │                                      │
+/// │     [hero radial + stripes]          │
+/// │                                      │
+/// │                                      │
+/// │ 01 / 03 · DISCOVER                   │  step mono ember
+/// │ Descubre lo que                      │  display Bricolage 38pt
+/// │ aún no buscas.                       │  italic ember (emphasis)
+/// │                                      │
+/// │ Una curaduria de viajes pequeños...  │  body lead bone-70
+/// │                                      │
+/// │ [Saltar]   [Continuar              ] │  acts (o solo [Iniciar sesion] full)
+/// │           · · ·                      │  pager dots
+/// └──────────────────────────────────────┘
+/// ```
+///
+/// El padre (`OnboardingScreen`) lleva el estado del pager y pasa los
+/// closures de accion. El layout vive en un VStack alineado al fondo: la
+/// imagen no es una foto sino un `TravelHeroGradient` con la variante que
+/// trae la pagina (`green / ink / red`).
 struct OnboardingPageView: View {
     @Environment(\.appColors) private var colors
 
@@ -22,77 +37,109 @@ struct OnboardingPageView: View {
     let onLogin: () -> Void
 
     var body: some View {
-        GeometryReader { proxy in
-            let contentWidth = proxy.size.width - AppLayout.onboardingHorizontal * 2
+        ZStack(alignment: .topLeading) {
+            TravelHeroGradient(variant: page.variant)
+                .ignoresSafeArea()
 
-            ZStack(alignment: .bottom) {
-                Image(page.imageName)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .clipped()
+            TravelStripes()
+                .ignoresSafeArea()
 
-                LinearGradient(
-                    colors: [
-                        colors.ink.opacity(0.0),
-                        colors.ink.opacity(0.55),
-                        colors.ink.opacity(0.95)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
+            // Loc top-left con prefijo em-dash en ember.
+            locLabel
+                .padding(.leading, AppLayout.onboardingHorizontal)
+                .padding(.top, AppDimens.statusBar + AppSpacing.sm)
+
+            // Bloque editorial al fondo.
+            VStack(alignment: .leading, spacing: 0) {
+                Spacer(minLength: 0)
+
+                Text(verbatim: stepLabel)
+                    .font(AppTypography.monoEyebrow)
+                    .tracking(AppTracking.monoXl)
+                    .textCase(.uppercase)
+                    .foregroundStyle(colors.ember)
+                    .padding(.bottom, AppSpacing.sm + AppSpacing.xs)
+
+                TravelEditorialTitle(
+                    leadKey: page.titleLeadKey,
+                    emphasisKey: page.titleEmphasisKey,
+                    leadColor: colors.bone
                 )
+                .padding(.bottom, AppSpacing.sm + AppSpacing.xxs)
 
-                VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                    Text(page.titleKey)
-                        .font(AppTypography.displayAuth)
-                        .tracking(AppTracking.displayTight)
-                        .foregroundStyle(colors.bone)
+                Text(page.bodyKey)
+                    .font(AppTypography.bodyLead)
+                    .foregroundStyle(colors.bone.opacity(0.7))
+                    .frame(maxWidth: 280, alignment: .leading)
+                    .padding(.bottom, AppSpacing.lg)
 
-                    Text(page.bodyKey)
-                        .font(AppTypography.bodyLead)
-                        .foregroundStyle(colors.bone.opacity(0.7))
+                buttons
 
-                    Spacer().frame(height: AppSpacing.lg)
-
-                    buttons
-
-                    Spacer().frame(height: AppSpacing.md)
-
-                    PagerIndicator(
-                        pageCount: pageCount,
-                        currentPage: currentIndex,
-                        inactiveColor: colors.bone.opacity(0.3)
-                    )
-                    .frame(width: contentWidth, alignment: .center)
-                }
-                .frame(width: contentWidth, alignment: .leading)
-                .padding(.bottom, AppLayout.screenBottom + AppSpacing.sm)
+                TravelPagerIndicator(
+                    pageCount: pageCount,
+                    currentPage: currentIndex,
+                    inactiveColor: colors.bone.opacity(0.3)
+                )
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, AppSpacing.lg - AppSpacing.xxs)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+            .padding(.horizontal, AppLayout.onboardingHorizontal)
+            .padding(.bottom, AppLayout.screenBottom + AppSpacing.xl)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
-        .ignoresSafeArea()
+    }
+
+    private var locLabel: some View {
+        HStack(spacing: 0) {
+            Text("—  ")
+                .font(AppTypography.monoEyebrowSm)
+                .foregroundStyle(colors.ember)
+            Text(page.locKey)
+                .font(AppTypography.monoEyebrowSm)
+                .tracking(AppTracking.monoXl)
+                .textCase(.uppercase)
+                .foregroundStyle(colors.bone.opacity(0.55))
+        }
+    }
+
+    /// "01 / 03 · {STEP}" — el numero de pagina viene del index, el nombre
+    /// del paso del catalogo de strings.
+    private var stepLabel: String {
+        let total = String(format: "%02d", pageCount)
+        let current = String(format: "%02d", currentIndex + 1)
+        let step = String(localized: page.stepLabel)
+        return "\(current) / \(total) · \(step)"
     }
 
     @ViewBuilder
     private var buttons: some View {
         if isLastPage {
-            PrimaryButton(titleKey: "login", variant: .ember, action: onLogin)
-        } else if isFirstPage {
-            PrimaryButton(titleKey: "next", variant: .ember, action: onNext)
+            TravelPrimaryButton(titleKey: "login", variant: .ember, action: onLogin)
         } else {
-            HStack(spacing: AppSpacing.sm) {
-                SecondaryButton(titleKey: "skip", action: onSkip)
-                PrimaryButton(titleKey: "next", variant: .ember, action: onNext)
+            HStack(spacing: AppSpacing.sm + AppSpacing.xxs) {
+                Button(action: onSkip) {
+                    Text("skip")
+                        .font(AppTypography.chromeButton.weight(.regular))
+                        .foregroundStyle(colors.bone.opacity(0.6))
+                        .padding(.horizontal, AppLayout.screenHorizontal)
+                        .frame(height: AppDimens.buttonHeight)
+                }
+                .buttonStyle(.plain)
+
+                TravelPrimaryButton(titleKey: "next", variant: .ember, action: onNext)
             }
         }
     }
 }
 
-#Preview("Onboarding Page - First") {
+#Preview("Onboarding Page · Discover") {
     OnboardingPageView(
         page: OnboardingPage(
-            imageName: "onboarding1_image",
-            titleKey: "onboarding1_title",
+            variant: .green,
+            locKey: "onboarding1_loc",
+            stepLabel: "onboarding1_step",
+            titleLeadKey: "onboarding1_title_lead",
+            titleEmphasisKey: "onboarding1_title_emphasis",
             bodyKey: "onboarding1_main_text"
         ),
         isFirstPage: true,
@@ -106,11 +153,14 @@ struct OnboardingPageView: View {
     .travelingAppTheme()
 }
 
-#Preview("Onboarding Page - Middle") {
+#Preview("Onboarding Page · Reserve") {
     OnboardingPageView(
         page: OnboardingPage(
-            imageName: "onboarding2_image",
-            titleKey: "onboarding2_title",
+            variant: .ink,
+            locKey: "onboarding2_loc",
+            stepLabel: "onboarding2_step",
+            titleLeadKey: "onboarding2_title_lead",
+            titleEmphasisKey: "onboarding2_title_emphasis",
             bodyKey: "onboarding2_main_text"
         ),
         isFirstPage: false,
@@ -124,11 +174,14 @@ struct OnboardingPageView: View {
     .travelingAppTheme()
 }
 
-#Preview("Onboarding Page - Last") {
+#Preview("Onboarding Page · Begin") {
     OnboardingPageView(
         page: OnboardingPage(
-            imageName: "onboarding3_image",
-            titleKey: "onboarding3_title",
+            variant: .red,
+            locKey: "onboarding3_loc",
+            stepLabel: "onboarding3_step",
+            titleLeadKey: "onboarding3_title_lead",
+            titleEmphasisKey: "onboarding3_title_emphasis",
             bodyKey: "onboarding3_main_text"
         ),
         isFirstPage: false,

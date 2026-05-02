@@ -33,15 +33,15 @@ struct LoginScreen: View {
                         .tracking(AppTracking.displayTight)
                         .foregroundStyle(colors.bone)
 
-                    AppCard {
+                    TravelCard {
                         VStack(spacing: AppLayout.cardSpacing) {
-                            AppTextField(
+                            TravelTextField(
                                 labelKey: "username",
                                 text: Binding(get: { viewModel.username }, set: { viewModel.username = $0 }),
                                 leadingSystemImage: "person"
                             )
 
-                            AppTextField(
+                            TravelTextField(
                                 labelKey: "password",
                                 text: Binding(get: { viewModel.password }, set: { viewModel.password = $0 }),
                                 isPassword: true,
@@ -55,7 +55,7 @@ struct LoginScreen: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
 
-                            PrimaryButton(
+                            TravelPrimaryButton(
                                 titleKey: "login",
                                 isEnabled: viewModel.isLoginEnabled && !viewModel.isLoading
                             ) {
@@ -68,10 +68,10 @@ struct LoginScreen: View {
                         }
                     }
 
-                    AppLinkButton(titleKey: "forgot_password", color: colors.bone.opacity(0.9)) {
+                    TravelLinkButton(titleKey: "forgot_password", color: colors.bone.opacity(0.9)) {
                         showAvailableSoon = true
                     }
-                    AppLinkButton(titleKey: "create_account_text", color: colors.bone) {
+                    TravelLinkButton(titleKey: "create_account_text", color: colors.bone) {
                         showAvailableSoon = true
                     }
                 }

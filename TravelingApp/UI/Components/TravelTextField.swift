@@ -13,7 +13,7 @@ import UIKit
 /// │ [icon]  valor 17pt SF Pro │eye│
 /// └──────────────────────────────┘
 /// ```
-struct AppTextField: View {
+struct TravelTextField: View {
     @Environment(\.appColors) private var colors
 
     let labelKey: LocalizedStringKey
@@ -86,8 +86,8 @@ struct AppTextField: View {
         @State private var pass = "secret123"
         var body: some View {
             VStack(spacing: AppSpacing.lg) {
-                AppTextField(labelKey: "username", text: $user, leadingSystemImage: "person")
-                AppTextField(labelKey: "password", text: $pass, isPassword: true, leadingSystemImage: "lock")
+                TravelTextField(labelKey: "username", text: $user, leadingSystemImage: "person")
+                TravelTextField(labelKey: "password", text: $pass, isPassword: true, leadingSystemImage: "lock")
             }
             .padding()
         }

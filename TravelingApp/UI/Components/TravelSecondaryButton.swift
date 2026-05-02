@@ -4,7 +4,7 @@ import SwiftUI
 /// HIG, ~12% de opacidad), texto `ink`, mismo gabarito que el primario
 /// (50pt alto, radio 14pt). Sin outline. Aparece junto al primario en
 /// pantallas como "Booking confirmed" ("Ver detalle" + "Inicio →").
-struct SecondaryButton: View {
+struct TravelSecondaryButton: View {
     @Environment(\.appColors) private var colors
 
     let titleKey: LocalizedStringKey
@@ -30,8 +30,8 @@ struct SecondaryButton: View {
 
 #Preview("Secondary Button") {
     VStack(spacing: AppSpacing.md) {
-        SecondaryButton(titleKey: "skip") {}
-        SecondaryButton(titleKey: "skip", isEnabled: false) {}
+        TravelSecondaryButton(titleKey: "skip") {}
+        TravelSecondaryButton(titleKey: "skip", isEnabled: false) {}
     }
     .padding()
     .travelingAppTheme()

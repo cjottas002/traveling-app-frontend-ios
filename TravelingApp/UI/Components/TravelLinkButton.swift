@@ -6,7 +6,7 @@ import SwiftUI
 /// pequeño. El color por defecto es `tint` (la "system blue" Meridian
 /// = ink-3); las pantallas que vivan sobre fondos oscuros pueden pasar un
 /// `color` explicito.
-struct AppLinkButton: View {
+struct TravelLinkButton: View {
     @Environment(\.appColors) private var colors
 
     let titleKey: LocalizedStringKey
@@ -27,8 +27,8 @@ struct AppLinkButton: View {
 
 #Preview("App Link Button") {
     VStack(spacing: AppSpacing.sm) {
-        AppLinkButton(titleKey: "forgot_password") {}
-        AppLinkButton(titleKey: "create_account_text") {}
+        TravelLinkButton(titleKey: "forgot_password") {}
+        TravelLinkButton(titleKey: "create_account_text") {}
     }
     .padding()
     .travelingAppTheme()

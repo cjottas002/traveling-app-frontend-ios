@@ -4,13 +4,13 @@ import SwiftUI
 ///
 /// * `.ink` — fondo `ink` con texto `bone`. Es el primario "serio" usado en
 ///   los flujos de auth (login, register, forgot password) y en el resumen
-///   final de booking. Es la opcion por defecto (`PrimaryButton(...)`).
+///   final de booking. Es la opcion por defecto (`TravelPrimaryButton(...)`).
 /// * `.ember` — fondo `ember` con texto blanco. Es el primario "energetico"
 ///   reservado para el onboarding (Continuar / Iniciar sesion) y para el
 ///   CTA "Reservar" sobre el hero del hotel detail.
 ///
 /// Geometria HIG: 50pt de alto, radio 14pt, sin sombra.
-struct PrimaryButton: View {
+struct TravelPrimaryButton: View {
     enum Variant { case ink, ember }
 
     @Environment(\.appColors) private var colors
@@ -53,10 +53,10 @@ struct PrimaryButton: View {
 
 #Preview("Primary Button") {
     VStack(spacing: AppSpacing.md) {
-        PrimaryButton(titleKey: "login") {}
-        PrimaryButton(titleKey: "login", isEnabled: false) {}
-        PrimaryButton(titleKey: "login", variant: .ember) {}
-        PrimaryButton(titleKey: "login", variant: .ember, isEnabled: false) {}
+        TravelPrimaryButton(titleKey: "login") {}
+        TravelPrimaryButton(titleKey: "login", isEnabled: false) {}
+        TravelPrimaryButton(titleKey: "login", variant: .ember) {}
+        TravelPrimaryButton(titleKey: "login", variant: .ember, isEnabled: false) {}
     }
     .padding()
     .travelingAppTheme()

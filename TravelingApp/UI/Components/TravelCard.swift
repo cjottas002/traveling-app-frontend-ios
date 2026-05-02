@@ -9,7 +9,7 @@ import SwiftUI
 /// Para superficies translucidas sobre hero (toolbar blur, pill flotante)
 /// hay que usar `.background(.ultraThinMaterial)` directamente: no es esta
 /// tarjeta.
-struct AppCard<Content: View>: View {
+struct TravelCard<Content: View>: View {
     @Environment(\.appColors) private var colors
 
     var padding: CGFloat = AppLayout.cardPadding
@@ -30,14 +30,14 @@ struct AppCard<Content: View>: View {
 
 #Preview("App Card") {
     VStack(spacing: AppLayout.sectionSpacing) {
-        AppCard {
+        TravelCard {
             VStack(alignment: .leading, spacing: AppLayout.cardSpacing) {
-                AppText(key: "login", style: AppTypography.displayCardTitle)
-                AppText(key: "onboarding1_main_text", style: AppTypography.bodyDefault)
+                TravelText(key: "login", style: AppTypography.displayCardTitle)
+                TravelText(key: "onboarding1_main_text", style: AppTypography.bodyDefault)
             }
         }
-        AppCard {
-            AppText(key: "onboarding2_title", style: AppTypography.displayCardTitle)
+        TravelCard {
+            TravelText(key: "onboarding2_title", style: AppTypography.displayCardTitle)
         }
     }
     .padding(AppLayout.screenHorizontal)
