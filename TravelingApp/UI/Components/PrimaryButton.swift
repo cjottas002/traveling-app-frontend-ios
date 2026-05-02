@@ -1,29 +1,53 @@
 import SwiftUI
 
-/// Filled call-to-action button. Matches `TravelPrimaryButton` on Android:
-/// container = `colorScheme.secondary` (coral), content = `onSecondary`,
-/// height 48, radius 12.
+/// CTA principal del sistema Meridian. Tiene dos variantes:
+///
+/// * `.ink` — fondo `ink` con texto `bone`. Es el primario "serio" usado en
+///   los flujos de auth (login, register, forgot password) y en el resumen
+///   final de booking. Es la opcion por defecto (`PrimaryButton(...)`).
+/// * `.ember` — fondo `ember` con texto blanco. Es el primario "energetico"
+///   reservado para el onboarding (Continuar / Iniciar sesion) y para el
+///   CTA "Reservar" sobre el hero del hotel detail.
+///
+/// Geometria HIG: 50pt de alto, radio 14pt, sin sombra.
 struct PrimaryButton: View {
+    enum Variant { case ink, ember }
+
     @Environment(\.appColors) private var colors
 
     let titleKey: LocalizedStringKey
+    var variant: Variant = .ink
     var isEnabled: Bool = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(titleKey)
-                .font(AppTypography.labelLarge)
-                .foregroundStyle(isEnabled ? colors.onSecondary : colors.onSecondary.opacity(0.4))
+                .font(AppTypography.chromeButton)
+                .foregroundStyle(foreground.opacity(isEnabled ? 1 : 0.4))
                 .frame(maxWidth: .infinity)
                 .frame(height: AppDimens.buttonHeight)
                 .background(
-                    RoundedRectangle(cornerRadius: AppRadius.md)
-                        .fill(isEnabled ? colors.secondary : colors.secondary.opacity(0.4))
+                    RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous)
+                        .fill(background.opacity(isEnabled ? 1 : 0.4))
                 )
         }
         .disabled(!isEnabled)
         .buttonStyle(.plain)
+    }
+
+    private var background: Color {
+        switch variant {
+        case .ink:   return colors.ink
+        case .ember: return colors.ember
+        }
+    }
+
+    private var foreground: Color {
+        switch variant {
+        case .ink:   return colors.bone
+        case .ember: return .white
+        }
     }
 }
 
@@ -31,6 +55,8 @@ struct PrimaryButton: View {
     VStack(spacing: AppSpacing.md) {
         PrimaryButton(titleKey: "login") {}
         PrimaryButton(titleKey: "login", isEnabled: false) {}
+        PrimaryButton(titleKey: "login", variant: .ember) {}
+        PrimaryButton(titleKey: "login", variant: .ember, isEnabled: false) {}
     }
     .padding()
     .travelingAppTheme()

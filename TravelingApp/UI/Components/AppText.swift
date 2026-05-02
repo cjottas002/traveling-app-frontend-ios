@@ -1,28 +1,33 @@
 import SwiftUI
 
-/// Thin wrapper over `Text` that binds to the Material typography + color
-/// scheme so screens read the same as the Android `AppText` composable.
+/// Wrapper sobre `Text` que aplica los roles tipograficos Meridian y el
+/// color por defecto (`char` — el texto principal sobre `paper`). Evita que
+/// las pantallas llamen a `.font(.system(...))` o usen colores SwiftUI
+/// crudos: todo el texto pasa por aqui o por uno de los wrappers
+/// editoriales que se construiran sobre esto.
 struct AppText: View {
     @Environment(\.appColors) private var colors
 
     let key: LocalizedStringKey
-    var style: Font = AppTypography.bodyLarge
+    var style: Font = AppTypography.bodyDefault
     var color: Color? = nil
     var alignment: TextAlignment = .leading
+    var tracking: CGFloat = 0
 
     var body: some View {
         Text(key)
             .font(style)
+            .tracking(tracking)
             .multilineTextAlignment(alignment)
-            .foregroundStyle(color ?? colors.onBackground)
+            .foregroundStyle(color ?? colors.char)
     }
 }
 
 #Preview("App Text") {
     VStack(alignment: .leading, spacing: AppSpacing.sm) {
-        AppText(key: "login", style: AppTypography.headlineMedium)
-        AppText(key: "onboarding1_title", style: AppTypography.titleLarge)
-        AppText(key: "onboarding1_main_text", style: AppTypography.bodyLarge)
+        AppText(key: "login", style: AppTypography.displayAuth)
+        AppText(key: "onboarding1_title", style: AppTypography.displayCardTitle)
+        AppText(key: "onboarding1_main_text", style: AppTypography.bodyDefault)
     }
     .padding()
     .travelingAppTheme()

@@ -1,19 +1,18 @@
 import SwiftUI
 import UIKit
 
-/// iOS-native styled text field.
+/// Campo de texto Meridian. Mientras no tengamos el wrapper definitivo de
+/// formulario `insetGrouped` (label arriba en mini + value 17pt SF Pro),
+/// este componente cubre los inputs sueltos sobre fondos no-card. Usa el
+/// fill HIG `tertiaryFill` para leer bien sobre cualquier superficie.
 ///
 /// Layout:
 /// ```
-/// LABEL (footnote, semibold, secondary)
+/// LABEL (12pt, secondaryLabel)
 /// ┌──────────────────────────────┐
-/// │ [icon]  input text       [eye]│
+/// │ [icon]  valor 17pt SF Pro │eye│
 /// └──────────────────────────────┘
 /// ```
-///
-/// The field uses `surfaceVariant` as its filled background so it always
-/// reads correctly regardless of the parent container (opaque card,
-/// translucent card, or plain screen).
 struct AppTextField: View {
     @Environment(\.appColors) private var colors
 
@@ -27,16 +26,16 @@ struct AppTextField: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.sm) {
+        VStack(alignment: .leading, spacing: AppSpacing.xs) {
             Text(labelKey)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(colors.onSurface)
+                .font(AppTypography.chromeFieldLabel)
+                .foregroundStyle(colors.secondaryLabel)
 
             HStack(spacing: AppSpacing.sm) {
                 if let leadingSystemImage {
                     Image(systemName: leadingSystemImage)
-                        .font(.system(size: 18, weight: .regular))
-                        .foregroundStyle(isFocused ? colors.primary : colors.onSurfaceVariant)
+                        .font(.system(size: AppIconSize.md, weight: .regular))
+                        .foregroundStyle(isFocused ? colors.tint : colors.muted)
                         .frame(width: 22)
                 }
 
@@ -49,8 +48,8 @@ struct AppTextField: View {
                     }
                 }
                 .focused($isFocused)
-                .font(AppTypography.bodyLarge)
-                .foregroundStyle(colors.onSurface)
+                .font(AppTypography.chromeListRow)
+                .foregroundStyle(colors.char)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -59,8 +58,8 @@ struct AppTextField: View {
                         isPasswordVisible.toggle()
                     } label: {
                         Image(systemName: isPasswordVisible ? "eye" : "eye.slash")
-                            .font(.system(size: 18, weight: .regular))
-                            .foregroundStyle(colors.onSurfaceVariant)
+                            .font(.system(size: AppIconSize.md, weight: .regular))
+                            .foregroundStyle(colors.muted)
                     }
                     .buttonStyle(.plain)
                 }
@@ -69,11 +68,11 @@ struct AppTextField: View {
             .frame(height: AppDimens.textFieldHeight)
             .background(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                    .fill(colors.surfaceVariant)
+                    .fill(colors.tertiaryFill)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                    .stroke(isFocused ? colors.primary : Color.clear, lineWidth: 1.5)
+                    .stroke(isFocused ? colors.tint : Color.clear, lineWidth: 1.5)
             )
             .contentShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
             .onTapGesture { isFocused = true }

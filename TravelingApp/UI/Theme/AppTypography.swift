@@ -199,30 +199,6 @@ enum AppTypography {
         default:        return AppFontFamily.JetBrainsMono.regular
         }
     }
-
-    // ── Legacy Material-3 aliases (kept while screens migrate) ───
-    // Mapped to the closest Meridian role. Prefer the new roles in
-    // any new code; these only exist to keep existing wrappers
-    // compiling during the rebrand.
-    static let displayLarge:   Font = displayLargeTitle
-    static let displayMedium:  Font = displayBooking
-    static let displaySmall:   Font = displaySection
-
-    static let headlineLarge:  Font = displayAuth
-    static let headlineMedium: Font = displaySection
-    static let headlineSmall:  Font = displayCardTitle
-
-    static let titleLarge:     Font = displayCardTitle
-    static let titleMedium:    Font = chromeNavTitle
-    static let titleSmall:     Font = chromeSegmented
-
-    static let bodyLarge:      Font = chromeListRow
-    static let bodyMedium:     Font = bodyDefault
-    static let bodySmall:      Font = bodyDescription
-
-    static let labelLarge:     Font = chromeButton
-    static let labelMedium:    Font = chromeSegmented
-    static let labelSmall:     Font = chromeFieldLabel
 }
 
 // MARK: - Tracking (letter-spacing)

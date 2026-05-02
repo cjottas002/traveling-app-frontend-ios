@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Animated page indicator matching the Android `PagerIndicator`:
-/// - Selected: 28pt wide pill
-/// - Unselected: 10pt wide circle
-/// - Height: 10pt
-/// - Animates width + color over ~300ms
+/// Indicador de pagina del onboarding Meridian:
+/// - Activo: pill 22 × 6, radio 4, color `ember`.
+/// - Inactivo: punto 6 × 6 redondo, color `separator` (sobre paper) o
+///   bone tintado al pasar `inactiveColor` explicito (sobre hero ink).
+/// Anima ancho y color en ~300 ms.
 struct PagerIndicator: View {
     @Environment(\.appColors) private var colors
 
@@ -17,11 +17,11 @@ struct PagerIndicator: View {
         HStack(spacing: AppSpacing.sm) {
             ForEach(0..<pageCount, id: \.self) { index in
                 let isSelected = index == currentPage
-                Capsule()
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(isSelected
-                          ? (activeColor ?? colors.primary)
-                          : (inactiveColor ?? colors.outlineVariant))
-                    .frame(width: isSelected ? 28 : 10, height: 10)
+                          ? (activeColor ?? colors.ember)
+                          : (inactiveColor ?? colors.separator))
+                    .frame(width: isSelected ? 22 : 6, height: 6)
                     .animation(.easeInOut(duration: 0.3), value: currentPage)
             }
         }
@@ -32,7 +32,13 @@ struct PagerIndicator: View {
     VStack(spacing: AppSpacing.lg) {
         PagerIndicator(pageCount: 3, currentPage: 0)
         PagerIndicator(pageCount: 3, currentPage: 1)
-        PagerIndicator(pageCount: 3, currentPage: 2)
+        PagerIndicator(
+            pageCount: 3,
+            currentPage: 2,
+            inactiveColor: MeridianColor.bone.opacity(0.3)
+        )
+        .padding()
+        .background(MeridianColor.ink)
     }
     .padding()
     .travelingAppTheme()

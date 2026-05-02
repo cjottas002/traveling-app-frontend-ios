@@ -58,18 +58,12 @@ enum MeridianColor {
 }
 
 // MARK: - Color scheme (semantic, light + dark)
-//
-// Exposes BOTH the Meridian-native names (ink, ember, paper, …) and the
-// Material-3 names (primary, onPrimary, surface, …). The legacy aliases let
-// existing wrappers keep compiling while we migrate to Meridian-native names
-// screen by screen.
 
 struct AppColorScheme {
-    // ── Meridian semantic tokens ─────────────────────────────────────
     // Brand
     let ink: Color
     let ink2: Color
-    let ink3: Color           // iOS tint / "system blue"
+    let ink3: Color
     let ember: Color
     let ember2: Color
     let emberSoft: Color
@@ -88,8 +82,8 @@ struct AppColorScheme {
     let rust: Color
     let business: Color       // admin role accent
 
-    // iOS HIG aliases
-    let tint: Color                 // ink3 — system blue
+    // iOS HIG semantic tokens (mapped to brand)
+    let tint: Color                 // ink3 — replaces "system blue"
     let destructive: Color          // rust
     let success: Color              // moss
     let groupedBackground: Color    // #F2F2F7
@@ -107,39 +101,7 @@ struct AppColorScheme {
     // Hero overlays
     let pillBlurBg: Color
 
-    // ── Material-3 compatibility aliases ─────────────────────────────
-    // Mapped to Meridian so existing wrappers (PrimaryButton, AppCard,
-    // SecondaryButton, AppTextField, PagerIndicator) keep compiling.
-    var primary: Color              { ink }
-    var onPrimary: Color            { bone }
-    var primaryContainer: Color     { emberSoft }
-    var onPrimaryContainer: Color   { ink }
-
-    var secondary: Color            { ember }
-    var onSecondary: Color          { .white }
-    var secondaryContainer: Color   { emberSoft }
-    var onSecondaryContainer: Color { ember2 }
-
-    var tertiary: Color             { business }
-    var onTertiary: Color           { .white }
-    var tertiaryContainer: Color    { bone2 }
-    var onTertiaryContainer: Color  { ink }
-
-    var background: Color           { paper }
-    var onBackground: Color         { char }
-    var surface: Color              { surfaceCard }
-    var onSurface: Color            { char }
-    var surfaceVariant: Color       { tertiaryFill }
-    var onSurfaceVariant: Color     { char2 }
-    var outline: Color              { separatorStrong }
-    var outlineVariant: Color       { separator }
-
-    var error: Color                { rust }
-    var onError: Color              { .white }
-    var errorContainer: Color       { rustTinted }
-    var onErrorContainer: Color     { rust }
-
-    // Card surface (insetGrouped cards). White in light, ink2 in dark.
+    // Card surface (insetGrouped cards). White in light, raised dark in dark.
     let surfaceCard: Color
 
     // ── Schemes ──────────────────────────────────────────────────────
@@ -288,16 +250,6 @@ enum AppDimens {
     static let homeIndicatorWidth: CGFloat = 134
     static let homeIndicatorHeight: CGFloat = 5
     static let hairline: CGFloat         = 0.5
-
-    // ── Legacy layout aliases (kept for existing wrappers/screens) ──
-    static let screenPadding: CGFloat       = AppLayout.screenHorizontal
-    static let screenBottomPadding: CGFloat = AppLayout.screenBottom
-    static let cardPadding: CGFloat         = AppLayout.cardPadding
-    static let cardSpacing: CGFloat         = AppLayout.cardSpacing
-    static let sectionSpacing: CGFloat      = AppLayout.sectionSpacing
-    static let toolbarHeight: CGFloat       = AppDimens.navBar
-    static let largeToolbarHeight: CGFloat  = AppDimens.largeTitleBlock
-    static let tabBarHeight: CGFloat        = 49
 }
 
 // MARK: - Corner radius
@@ -343,16 +295,6 @@ extension View {
             y: shadow.y
         )
     }
-}
-
-// Legacy radius-only elevation values (kept for older wrappers that pass
-// `AppElevation.lg` straight into `.shadow(radius:)`). Prefer `AppShadow`
-// + `appShadow(...)` going forward.
-enum AppElevation {
-    static let none: CGFloat = 0
-    static let sm:   CGFloat = 1
-    static let md:   CGFloat = 3
-    static let lg:   CGFloat = 6
 }
 
 // MARK: - Icon sizes (SF Symbols)

@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Outlined secondary button. Matches `TravelSecondaryButton` on Android:
-/// container = `surface`, content = `primary`, outline border, radius 12.
+/// CTA secundario del sistema Meridian. Fondo `tertiaryFill` (gris suave
+/// HIG, ~12% de opacidad), texto `ink`, mismo gabarito que el primario
+/// (50pt alto, radio 14pt). Sin outline. Aparece junto al primario en
+/// pantallas como "Booking confirmed" ("Ver detalle" + "Inicio →").
 struct SecondaryButton: View {
     @Environment(\.appColors) private var colors
 
@@ -12,17 +14,13 @@ struct SecondaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(titleKey)
-                .font(AppTypography.labelLarge)
-                .foregroundStyle(isEnabled ? colors.primary : colors.onSurface.opacity(0.4))
+                .font(AppTypography.chromeButton)
+                .foregroundStyle(colors.ink.opacity(isEnabled ? 1 : 0.4))
                 .frame(maxWidth: .infinity)
                 .frame(height: AppDimens.buttonHeight)
                 .background(
-                    RoundedRectangle(cornerRadius: AppRadius.md)
-                        .fill(colors.surface)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: AppRadius.md)
-                        .stroke(colors.outline, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: AppRadius.xl, style: .continuous)
+                        .fill(colors.tertiaryFill)
                 )
         }
         .disabled(!isEnabled)

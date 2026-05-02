@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Tertiary "ghost" button for inline text actions such as _Forgot password?_
-/// or _Don't have an account? Sign up_. Borderless, transparent background,
-/// fills the available width so both taps are equally large and aligned.
-///
-/// Uses `AppDimens.minTouchTarget` to guarantee the 44pt HIG tap area even
-/// when the label itself is small.
+/// Boton ghost para acciones inline tipo _¿Sin cuenta? Registrate_ o
+/// _¿Olvidaste tu contraseña?_. Sin fondo ni borde, ocupa todo el ancho
+/// disponible y garantiza el touch target HIG de 44pt aunque el label sea
+/// pequeño. El color por defecto es `tint` (la "system blue" Meridian
+/// = ink-3); las pantallas que vivan sobre fondos oscuros pueden pasar un
+/// `color` explicito.
 struct AppLinkButton: View {
     @Environment(\.appColors) private var colors
 
@@ -16,8 +16,8 @@ struct AppLinkButton: View {
     var body: some View {
         Button(action: action) {
             Text(titleKey)
-                .font(AppTypography.bodyMedium)
-                .foregroundStyle(color ?? colors.onBackground)
+                .font(AppTypography.chromeLink)
+                .foregroundStyle(color ?? colors.tint)
                 .frame(maxWidth: .infinity, minHeight: AppDimens.minTouchTarget)
                 .contentShape(Rectangle())
         }

@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Fixed-size spacers mirroring the Android `VerticalSpacer` / `HorizontalSpacer`
-/// helpers. Prefer these over raw `Spacer().frame(height:)` so spacing is
-/// consistent across screens.
+/// Spacers de tamaño fijo. Cuando el layout pide un hueco concreto entre
+/// dos elementos, usar `VerticalSpacer(AppSpacing.md)` en vez de
+/// `Spacer().frame(height: 16)` para que la dimension salga del catalogo
+/// `AppSpacing` y no de un literal.
 struct VerticalSpacer: View {
     let height: CGFloat
     init(_ height: CGFloat) { self.height = height }

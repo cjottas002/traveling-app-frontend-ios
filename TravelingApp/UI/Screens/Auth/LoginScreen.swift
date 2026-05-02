@@ -8,7 +8,7 @@ struct LoginScreen: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let contentWidth = proxy.size.width - AppDimens.screenPadding * 2
+            let contentWidth = proxy.size.width - AppLayout.screenHorizontal * 2
 
             ZStack {
                 Image("login_nomads_city_tour")
@@ -19,21 +19,22 @@ struct LoginScreen: View {
 
                 LinearGradient(
                     colors: [
-                        Color.black.opacity(0.2),
-                        Color.black.opacity(0.45),
-                        Color.black.opacity(0.85)
+                        colors.ink.opacity(0.2),
+                        colors.ink.opacity(0.55),
+                        colors.ink.opacity(0.95)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
 
-                VStack(alignment: .leading, spacing: AppDimens.cardSpacing) {
+                VStack(alignment: .leading, spacing: AppLayout.cardSpacing) {
                     Text("login")
-                        .font(AppTypography.headlineLarge)
-                        .foregroundStyle(.white)
+                        .font(AppTypography.displayAuth)
+                        .tracking(AppTracking.displayTight)
+                        .foregroundStyle(colors.bone)
 
-                    AppCard(style: .surface) {
-                        VStack(spacing: AppDimens.cardSpacing) {
+                    AppCard {
+                        VStack(spacing: AppLayout.cardSpacing) {
                             AppTextField(
                                 labelKey: "username",
                                 text: Binding(get: { viewModel.username }, set: { viewModel.username = $0 }),
@@ -49,8 +50,8 @@ struct LoginScreen: View {
 
                             if let errorMessage = viewModel.errorMessage {
                                 Text(errorMessage)
-                                    .font(AppTypography.bodySmall)
-                                    .foregroundStyle(colors.error)
+                                    .font(AppTypography.chromeHelp)
+                                    .foregroundStyle(colors.destructive)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
 
@@ -67,10 +68,10 @@ struct LoginScreen: View {
                         }
                     }
 
-                    AppLinkButton(titleKey: "forgot_password", color: .white.opacity(0.9)) {
+                    AppLinkButton(titleKey: "forgot_password", color: colors.bone.opacity(0.9)) {
                         showAvailableSoon = true
                     }
-                    AppLinkButton(titleKey: "create_account_text", color: .white) {
+                    AppLinkButton(titleKey: "create_account_text", color: colors.bone) {
                         showAvailableSoon = true
                     }
                 }

@@ -9,7 +9,7 @@ struct SplashScreen: View {
 
     var body: some View {
         ZStack {
-            colors.background
+            colors.paper
                 .ignoresSafeArea()
 
             Image("splash_image")

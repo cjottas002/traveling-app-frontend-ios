@@ -11,7 +11,7 @@ struct AppRootView: View {
 
     var body: some View {
         ZStack {
-            colors.background.ignoresSafeArea()
+            colors.paper.ignoresSafeArea()
 
             switch router.destination {
             case .splash:

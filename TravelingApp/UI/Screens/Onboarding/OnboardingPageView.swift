@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// Single onboarding slide. The parent owns the pager state and passes the
-/// action closures down. Mirrors `OnBoardingPage` in Android's onboarding
-/// feature, including the skip-goes-straight-to-login behaviour.
+/// Slide individual del onboarding Meridian. El padre (`OnboardingScreen`)
+/// es quien lleva el estado del pager y pasa los closures de accion. Layout:
+/// `GeometryReader` da el ancho exacto y el bloque de contenido recibe un
+/// ancho **fijo** de `width - 2 * screenHorizontal` para que ningun hijo
+/// pueda escaparse del contenedor.
 ///
-/// Layout: `GeometryReader` gives the exact screen width, the content block
-/// is given a **fixed** width of `width - 2 * screenPadding`. No `maxWidth`
-/// or padding tricks that could let children escape their container.
+/// El boton final es **ember** (CTA del onboarding en Meridian); el boton
+/// "Siguiente" intermedio tambien es ember. El "Saltar" es secundario sobre
+/// fondo translucido.
 struct OnboardingPageView: View {
     @Environment(\.appColors) private var colors
 
@@ -21,7 +23,7 @@ struct OnboardingPageView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let contentWidth = proxy.size.width - AppDimens.screenPadding * 2
+            let contentWidth = proxy.size.width - AppLayout.onboardingHorizontal * 2
 
             ZStack(alignment: .bottom) {
                 Image(page.imageName)
@@ -32,9 +34,9 @@ struct OnboardingPageView: View {
 
                 LinearGradient(
                     colors: [
-                        Color.black.opacity(0.1),
-                        Color.black.opacity(0.4),
-                        Color.black.opacity(0.85)
+                        colors.ink.opacity(0.0),
+                        colors.ink.opacity(0.55),
+                        colors.ink.opacity(0.95)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -42,12 +44,13 @@ struct OnboardingPageView: View {
 
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Text(page.titleKey)
-                        .font(AppTypography.headlineMedium)
-                        .foregroundStyle(.white)
+                        .font(AppTypography.displayAuth)
+                        .tracking(AppTracking.displayTight)
+                        .foregroundStyle(colors.bone)
 
                     Text(page.bodyKey)
-                        .font(AppTypography.bodyMedium)
-                        .foregroundStyle(.white.opacity(0.9))
+                        .font(AppTypography.bodyLead)
+                        .foregroundStyle(colors.bone.opacity(0.7))
 
                     Spacer().frame(height: AppSpacing.lg)
 
@@ -58,13 +61,12 @@ struct OnboardingPageView: View {
                     PagerIndicator(
                         pageCount: pageCount,
                         currentPage: currentIndex,
-                        activeColor: .white,
-                        inactiveColor: .white.opacity(0.4)
+                        inactiveColor: colors.bone.opacity(0.3)
                     )
                     .frame(width: contentWidth, alignment: .center)
                 }
                 .frame(width: contentWidth, alignment: .leading)
-                .padding(.bottom, AppDimens.screenBottomPadding)
+                .padding(.bottom, AppLayout.screenBottom + AppSpacing.sm)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
@@ -74,13 +76,13 @@ struct OnboardingPageView: View {
     @ViewBuilder
     private var buttons: some View {
         if isLastPage {
-            PrimaryButton(titleKey: "login", action: onLogin)
+            PrimaryButton(titleKey: "login", variant: .ember, action: onLogin)
         } else if isFirstPage {
-            PrimaryButton(titleKey: "next", action: onNext)
+            PrimaryButton(titleKey: "next", variant: .ember, action: onNext)
         } else {
             HStack(spacing: AppSpacing.sm) {
                 SecondaryButton(titleKey: "skip", action: onSkip)
-                PrimaryButton(titleKey: "next", action: onNext)
+                PrimaryButton(titleKey: "next", variant: .ember, action: onNext)
             }
         }
     }
