@@ -1,9 +1,9 @@
 import SwiftUI
 
-struct LoginView: View {
+struct LoginScreen: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.appColors) private var colors
-    @State private var viewModel = LoginViewModel()
+    @State private var viewModel = AuthViewModel()
     @State private var showAvailableSoon = false
 
     var body: some View {
@@ -86,7 +86,7 @@ struct LoginView: View {
 }
 
 #Preview("Login") {
-    LoginView()
+    LoginScreen()
         .environment(AppRouter())
         .travelingAppTheme()
 }

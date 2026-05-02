@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Temporary landing screen shown after a successful login. Will be replaced
 /// once the Home feature is implemented.
-struct HomePlaceholderView: View {
+struct HomeScreen: View {
     @Environment(\.appColors) private var colors
 
     var body: some View {
@@ -23,6 +23,6 @@ struct HomePlaceholderView: View {
 }
 
 #Preview("Home Placeholder") {
-    HomePlaceholderView()
+    HomeScreen()
         .travelingAppTheme()
 }

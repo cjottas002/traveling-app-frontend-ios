@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct OnboardingView: View {
+struct OnboardingScreen: View {
     @Environment(AppRouter.self) private var router
     @Environment(OnboardingStorage.self) private var onboardingStorage
     @State private var viewModel = OnboardingViewModel()
@@ -37,7 +37,7 @@ struct OnboardingView: View {
 }
 
 #Preview("Onboarding Flow") {
-    OnboardingView()
+    OnboardingScreen()
         .environment(AppRouter())
         .environment(OnboardingStorage())
         .travelingAppTheme()

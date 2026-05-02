@@ -1,8 +1,12 @@
 import Foundation
 import Observation
 
+/// ViewModel compartido por las pantallas del feature `Auth`
+/// (login, register, forgot password). De momento solo expone el estado de
+/// login; conforme se añadan Register y ForgotPassword, sus campos viven
+/// aqui mismo (mismo patron que `AuthViewModel` de TurnoX).
 @Observable
-final class LoginViewModel {
+final class AuthViewModel {
     var username: String = ""
     var password: String = ""
     var errorMessage: String?
@@ -13,8 +17,9 @@ final class LoginViewModel {
         !password.isEmpty
     }
 
-    /// Performs the login request. This will be wired to a real auth service
-    /// once the data layer exists; for now it emulates a successful call.
+    /// Performs the login request. This will be wired to a real auth use
+    /// case (`Domain/UseCase/LoginUseCase.swift`) once the domain/data layers
+    /// land; for now it emulates a successful call.
     func login() async -> Bool {
         guard isLoginEnabled else { return false }
         isLoading = true

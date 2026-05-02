@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Cold-start splash. Matches Android `SplashScreen`: fills the screen with
 /// `splash_image`, waits 2 seconds, and hands control back to the root view.
-struct SplashView: View {
+struct SplashScreen: View {
     @Environment(\.appColors) private var colors
 
     let onFinished: () -> Void
@@ -25,6 +25,6 @@ struct SplashView: View {
 }
 
 #Preview("Splash") {
-    SplashView(onFinished: {})
+    SplashScreen(onFinished: {})
         .travelingAppTheme()
 }
