@@ -4,12 +4,11 @@ import SwiftUI
 
 @Observable
 final class OnboardingViewModel {
-    /// Las tres paginas del onboarding Meridian. Cada una usa una variante
-    /// de hero distinta (verde/ink/rojo) y todas las cadenas vienen del
-    /// catalogo `Localizable.xcstrings` para respetar el idioma del SO.
+    /// Las tres paginas del onboarding. Cada una usa una foto full-bleed
+    /// distinta y el copy editorial en el catalogo `Localizable.xcstrings`.
     let pages: [OnboardingPage] = [
         OnboardingPage(
-            variant: .green,
+            imageName: "onboarding1_image",
             locKey: "onboarding1_loc",
             stepLabel: "onboarding1_step",
             titleLeadKey: "onboarding1_title_lead",
@@ -17,7 +16,7 @@ final class OnboardingViewModel {
             bodyKey: "onboarding1_main_text"
         ),
         OnboardingPage(
-            variant: .ink,
+            imageName: "onboarding2_image",
             locKey: "onboarding2_loc",
             stepLabel: "onboarding2_step",
             titleLeadKey: "onboarding2_title_lead",
@@ -25,7 +24,7 @@ final class OnboardingViewModel {
             bodyKey: "onboarding2_main_text"
         ),
         OnboardingPage(
-            variant: .red,
+            imageName: "onboarding3_image",
             locKey: "onboarding3_loc",
             stepLabel: "onboarding3_step",
             titleLeadKey: "onboarding3_title_lead",

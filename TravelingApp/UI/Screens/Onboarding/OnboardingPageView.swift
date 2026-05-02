@@ -1,29 +1,29 @@
 import SwiftUI
 
-/// Slide individual del onboarding Meridian. Replica el HTML de la spec:
+/// Slide individual del onboarding. Mismo layout que el cliente Android:
+/// foto full-bleed + scrim vertical + bloque editorial en la parte inferior.
 ///
 /// ```
 /// ┌──────────────────────────────────────┐
-/// │ — SAHARA · ERG CHEBBI                │  loc top-left, mono
+/// │ —— Sahara · Erg Chebbi               │  rule ember + loc bone-mute
 /// │                                      │
-/// │     [hero radial + stripes]          │
+/// │     [foto del destino]               │
 /// │                                      │
-/// │                                      │
-/// │ 01 / 03 · DISCOVER                   │  step mono ember
+/// │ —— 01 / 03 · DISCOVER                │  rule ember + step ember
 /// │ Descubre lo que                      │  display Bricolage 38pt
 /// │ aún no buscas.                       │  italic ember (emphasis)
 /// │                                      │
 /// │ Una curaduria de viajes pequeños...  │  body lead bone-70
 /// │                                      │
-/// │ [Saltar]   [Continuar              ] │  acts (o solo [Iniciar sesion] full)
+/// │ [   Empezar   ]                      │  primer slide: 1 CTA ember
 /// │           · · ·                      │  pager dots
 /// └──────────────────────────────────────┘
 /// ```
 ///
 /// El padre (`OnboardingScreen`) lleva el estado del pager y pasa los
-/// closures de accion. El layout vive en un VStack alineado al fondo: la
-/// imagen no es una foto sino un `TravelHeroGradient` con la variante que
-/// trae la pagina (`green / ink / red`).
+/// closures de accion. El primer slide muestra "Empezar" full-width; los
+/// intermedios `[Saltar] [Continuar]` en 50/50; el ultimo "Iniciar sesion"
+/// full-width — copiando el comportamiento del Android.
 struct OnboardingPageView: View {
     @Environment(\.appColors) private var colors
 
@@ -38,26 +38,35 @@ struct OnboardingPageView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            TravelHeroGradient(variant: page.variant)
+            Image(page.imageName)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
                 .ignoresSafeArea()
 
-            TravelStripes()
+            scrim
                 .ignoresSafeArea()
 
-            // Loc top-left con prefijo em-dash en ember.
-            locLabel
-                .padding(.leading, AppLayout.onboardingHorizontal)
-                .padding(.top, AppDimens.statusBar + AppSpacing.sm)
+            // Loc top-left: rule ember + texto bone-mute en mayusculas.
+            HStack(spacing: AppSpacing.sm) {
+                Rectangle()
+                    .fill(colors.ember)
+                    .frame(width: 16, height: 1)
+                Text(page.locKey)
+                    .font(AppTypography.monoEyebrowSm)
+                    .tracking(AppTracking.monoLg)
+                    .textCase(.uppercase)
+                    .foregroundStyle(colors.bone.opacity(0.55))
+            }
+            .padding(.leading, AppLayout.onboardingHorizontal)
+            .padding(.top, AppDimens.statusBar + AppSpacing.sm)
 
             // Bloque editorial al fondo.
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 0)
 
-                Text(verbatim: stepLabel)
-                    .font(AppTypography.monoEyebrow)
-                    .tracking(AppTracking.monoXl)
-                    .textCase(.uppercase)
-                    .foregroundStyle(colors.ember)
+                stepIndicator
                     .padding(.bottom, AppSpacing.sm + AppSpacing.xs)
 
                 TravelEditorialTitle(
@@ -70,7 +79,7 @@ struct OnboardingPageView: View {
                 Text(page.bodyKey)
                     .font(AppTypography.bodyLead)
                     .foregroundStyle(colors.bone.opacity(0.7))
-                    .frame(maxWidth: 280, alignment: .leading)
+                    .frame(maxWidth: 320, alignment: .leading)
                     .padding(.bottom, AppSpacing.lg)
 
                 buttons
@@ -89,21 +98,36 @@ struct OnboardingPageView: View {
         }
     }
 
-    private var locLabel: some View {
-        HStack(spacing: 0) {
-            Text(verbatim: "—  ")
-                .font(AppTypography.monoEyebrowSm)
-                .foregroundStyle(colors.ember)
-            Text(page.locKey)
-                .font(AppTypography.monoEyebrowSm)
+    /// Scrim vertical que garantiza que el texto se lea sobre cualquier
+    /// foto. Replica el `TravelGradients.heroOverlay` del Android: arriba
+    /// transparente, 60% en ink al 40% de alpha, abajo ink al 95%.
+    private var scrim: some View {
+        LinearGradient(
+            stops: [
+                Gradient.Stop(color: colors.ink.opacity(0),    location: 0.0),
+                Gradient.Stop(color: colors.ink.opacity(0.40), location: 0.6),
+                Gradient.Stop(color: colors.ink.opacity(0.95), location: 1.0)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+
+    /// "—— 01 / 03 · DISCOVER" — el numero viene del index, el nombre del
+    /// paso del catalogo de strings.
+    private var stepIndicator: some View {
+        HStack(spacing: AppSpacing.sm) {
+            Rectangle()
+                .fill(colors.ember)
+                .frame(width: 16, height: 1)
+            Text(verbatim: stepLabel)
+                .font(AppTypography.monoEyebrow)
                 .tracking(AppTracking.monoXl)
                 .textCase(.uppercase)
-                .foregroundStyle(colors.bone.opacity(0.55))
+                .foregroundStyle(colors.ember)
         }
     }
 
-    /// "01 / 03 · {STEP}" — el numero de pagina viene del index, el nombre
-    /// del paso del catalogo de strings.
     private var stepLabel: String {
         let total = String(format: "%02d", pageCount)
         let current = String(format: "%02d", currentIndex + 1)
@@ -113,20 +137,16 @@ struct OnboardingPageView: View {
 
     @ViewBuilder
     private var buttons: some View {
-        if isLastPage {
+        if isFirstPage {
+            TravelPrimaryButton(titleKey: "onboarding_get_started", variant: .ember, action: onNext)
+        } else if isLastPage {
             TravelPrimaryButton(titleKey: "login", variant: .ember, action: onLogin)
         } else {
             HStack(spacing: AppSpacing.sm + AppSpacing.xxs) {
-                Button(action: onSkip) {
-                    Text("skip")
-                        .font(AppTypography.chromeButton.weight(.regular))
-                        .foregroundStyle(colors.bone.opacity(0.6))
-                        .padding(.horizontal, AppLayout.screenHorizontal)
-                        .frame(height: AppDimens.buttonHeight)
-                }
-                .buttonStyle(.plain)
-
+                TravelSecondaryButton(titleKey: "skip", action: onSkip)
+                    .frame(maxWidth: .infinity)
                 TravelPrimaryButton(titleKey: "next", variant: .ember, action: onNext)
+                    .frame(maxWidth: .infinity)
             }
         }
     }
@@ -135,7 +155,7 @@ struct OnboardingPageView: View {
 #Preview("Onboarding Page · Discover") {
     OnboardingPageView(
         page: OnboardingPage(
-            variant: .green,
+            imageName: "onboarding1_image",
             locKey: "onboarding1_loc",
             stepLabel: "onboarding1_step",
             titleLeadKey: "onboarding1_title_lead",
@@ -156,7 +176,7 @@ struct OnboardingPageView: View {
 #Preview("Onboarding Page · Reserve") {
     OnboardingPageView(
         page: OnboardingPage(
-            variant: .ink,
+            imageName: "onboarding2_image",
             locKey: "onboarding2_loc",
             stepLabel: "onboarding2_step",
             titleLeadKey: "onboarding2_title_lead",
@@ -177,7 +197,7 @@ struct OnboardingPageView: View {
 #Preview("Onboarding Page · Begin") {
     OnboardingPageView(
         page: OnboardingPage(
-            variant: .red,
+            imageName: "onboarding3_image",
             locKey: "onboarding3_loc",
             stepLabel: "onboarding3_step",
             titleLeadKey: "onboarding3_title_lead",
