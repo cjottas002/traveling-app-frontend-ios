@@ -24,7 +24,7 @@ Arquitectura: **Clean Architecture + MVVM** con separacion estricta en cuatro ca
 ## Estructura del proyecto
 
 ```
-traveling-app-frontend-ios/
+traveling-app/
 ├── TravelingApp.xcodeproj/         # Proyecto Xcode (synchronized file system groups)
 ├── TravelingApp/
 │   ├── TravelingAppApp.swift       # @main - inyecta AppRouter, OnboardingStorage y el tema
