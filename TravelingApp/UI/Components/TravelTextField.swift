@@ -20,6 +20,8 @@ struct TravelTextField: View {
     @Binding var text: String
     var isPassword: Bool = false
     var keyboardType: UIKeyboardType = .default
+    /// Sin el, iOS puede tomar un inicio de sesion por un registro y proponer una contraseña nueva.
+    var contentType: UITextContentType? = nil
     var leadingSystemImage: String? = nil
 
     @State private var isPasswordVisible = false
@@ -30,6 +32,7 @@ struct TravelTextField: View {
             Text(labelKey)
                 .font(AppTypography.chromeFieldLabel)
                 .foregroundStyle(colors.secondaryLabel)
+                .accessibilityHidden(true)
 
             HStack(spacing: AppSpacing.sm) {
                 if let leadingSystemImage {
@@ -37,19 +40,22 @@ struct TravelTextField: View {
                         .font(.system(size: AppIconSize.md, weight: .regular))
                         .foregroundStyle(isFocused ? colors.tint : colors.muted)
                         .frame(width: 22)
+                        .accessibilityHidden(true)
                 }
 
                 Group {
                     if isPassword && !isPasswordVisible {
-                        SecureField("", text: $text)
+                        SecureField(labelKey, text: $text, prompt: Text(verbatim: ""))
                     } else {
-                        TextField("", text: $text)
+                        TextField(labelKey, text: $text, prompt: Text(verbatim: ""))
                             .keyboardType(keyboardType)
                     }
                 }
+                .accessibilityLabel(labelKey)
                 .focused($isFocused)
                 .font(AppTypography.chromeListRow)
                 .foregroundStyle(colors.char)
+                .textContentType(contentType)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -62,6 +68,7 @@ struct TravelTextField: View {
                             .foregroundStyle(colors.muted)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(visibilityLabel)
                 }
             }
             .padding(.horizontal, AppSpacing.md)
@@ -77,6 +84,10 @@ struct TravelTextField: View {
             .contentShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
             .onTapGesture { isFocused = true }
         }
+    }
+
+    private var visibilityLabel: LocalizedStringKey {
+        isPasswordVisible ? "hide_password" : "show_password"
     }
 }
 

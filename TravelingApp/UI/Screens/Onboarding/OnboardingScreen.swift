@@ -25,8 +25,9 @@ struct OnboardingScreen: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        // Sin ignoresSafeArea: cada pagina dibuja la foto via .background y
-        // expone su contenido respetando los insets del sistema.
+        // El TabView paginado recorta cada pagina a su marco: sin esto, la foto
+        // no llega a los bordes. El contenido sigue dentro de los insets del sistema.
+        .ignoresSafeArea()
     }
 
     private func finishOnboarding() {

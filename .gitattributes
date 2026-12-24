@@ -1,0 +1,35 @@
+# Texto en LF y scripts nativos de Windows en CRLF.
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.md diff=markdown
+
+# Binarios sin conversión de finales de línea.
+*.7z binary
+*.avif binary
+*.bmp binary
+*.gif binary
+*.gz binary
+*.heic binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.otf binary
+*.pdf binary
+*.png binary
+*.tar binary
+*.ttf binary
+*.webp binary
+*.zip binary
+
+# Código y binarios de Apple.
+*.swift text eol=lf
+*.pbxproj text eol=lf
+*.xcstrings text eol=lf
+*.a binary
+*.car binary
+*.ipa binary
+*.mobileprovision binary
+*.p12 binary
