@@ -18,7 +18,10 @@ struct AppDependencies {
     }
 
     func makeAuthViewModel() -> AuthViewModel {
-        AuthViewModel(login: LoginUseCase(authRepository: authRepository, sessionRepository: sessionRepository))
+        AuthViewModel(
+            login: LoginUseCase(authRepository: authRepository, sessionRepository: sessionRepository),
+            register: RegisterUseCase(authRepository: authRepository)
+        )
     }
 
     func makeHomeViewModel() -> HomeViewModel {

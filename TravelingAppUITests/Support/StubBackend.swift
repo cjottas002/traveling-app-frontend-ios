@@ -2,7 +2,7 @@ import Foundation
 import Network
 
 /// API minima en este mismo equipo, para no depender del backend real.
-/// Acepta cualquier usuario con la contraseña `secret`.
+/// Acepta cualquier usuario con la contraseña `Secret123`, salvo registrar `taken`.
 final class StubBackend: @unchecked Sendable {
     private let listener: NWListener
     private let queue = DispatchQueue(label: "StubBackend")
@@ -38,12 +38,15 @@ final class StubBackend: @unchecked Sendable {
     }
 
     private static func answer(_ request: String, on connection: NWConnection) {
+        let isRegistration = request.contains("/api/Account/Register")
+        let isAccepted = request.contains(#""password":"Secret123""#) && !(isRegistration && request.contains(#""username":"taken""#))
         // El token caduca en 2100.
-        let isAccepted = request.contains(#""password":"secret""#)
+        let accepted = isRegistration ? #"{"isRegistered":true}"# : #"{"userId":"1","token":"a.eyJleHAiOjQxMDI0NDQ4MDB9.b","role":"Admin"}"#
+        let reason = isRegistration ? "The user already exists" : "Wrong username or password"
         let status = isAccepted ? "200 OK" : "401 Unauthorized"
         let body = isAccepted
-            ? #"{"data":{"userId":"1","token":"a.eyJleHAiOjQxMDI0NDQ4MDB9.b","role":"Admin"},"errors":[]}"#
-            : #"{"data":null,"errors":[{"errorMessage":"Wrong username or password"}]}"#
+            ? #"{"data":\#(accepted),"errors":[]}"#
+            : #"{"data":null,"errors":[{"errorMessage":"\#(reason)"}]}"#
         let response = "HTTP/1.1 \(status)\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
         connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in connection.cancel() })
     }

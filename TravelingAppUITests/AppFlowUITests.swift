@@ -30,7 +30,7 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(app.textFields["Username"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Log in"].isEnabled)
 
-        fillLogin(in: app, username: "admin", password: "secret")
+        fillLogin(in: app, username: "admin", password: "Secret123")
         XCTAssertTrue(app.keyboards.firstMatch.exists)
         XCTAssertTrue(app.buttons["Log in"].isHittable, "The keyboard covers the button")
         tap(app.buttons["Log in"])
@@ -53,6 +53,32 @@ final class AppFlowUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Wrong username or password"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.textFields["Username"].exists)
+    }
+
+    @MainActor
+    func testRegisteredUserCanLogInWithoutTypingAgain() {
+        let app = launchApp(hasSeenOnboarding: true)
+
+        fillRegistration(in: app, username: "newuser")
+        tap(app.buttons["Create account"].firstMatch)
+        XCTAssertTrue(app.staticTexts["Account created. You can log in now."].waitForExistence(timeout: 5))
+        tap(app.buttons["Log in"])
+
+        XCTAssertTrue(app.staticTexts["newuser"].waitForExistence(timeout: 5))
+        tap(app.buttons["Log out"])
+    }
+
+    @MainActor
+    func testRejectedRegistrationExplainsTheReasonAndCanGoBack() {
+        let app = launchApp(hasSeenOnboarding: true)
+
+        fillRegistration(in: app, username: "taken")
+        tap(app.buttons["Create account"].firstMatch)
+        XCTAssertTrue(app.staticTexts["The user already exists"].waitForExistence(timeout: 5))
+
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["Log in"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["The user already exists"].exists)
     }
 
     @MainActor
@@ -87,6 +113,34 @@ final class AppFlowUITests: XCTestCase {
         app.textFields["Username"].typeText(username)
         tap(app.secureTextFields["Password"])
         app.secureTextFields["Password"].typeText(password)
+    }
+
+    @MainActor
+    private func fillRegistration(in app: XCUIApplication, username: String) {
+        tap(app.buttons["Don't have an account? Sign up"])
+        XCTAssertTrue(app.secureTextFields["Confirm password"].waitForExistence(timeout: 5))
+        tap(app.textFields["Username"])
+        app.textFields["Username"].typeText(username)
+        tap(app.secureTextFields["Password"])
+        dismissStrongPassword(in: app)
+        app.secureTextFields["Password"].typeText("Secret123")
+        tap(app.secureTextFields["Confirm password"])
+        app.secureTextFields["Confirm password"].typeText("Secret123\n")
+        app.switches.firstMatch.switches.firstMatch.tap()
+    }
+
+    /// iOS offers a strong password after the first character, and empties the field when it is declined.
+    @MainActor
+    private func dismissStrongPassword(in app: XCUIApplication) {
+        let password = app.secureTextFields["Password"]
+        password.typeText("S")
+        let close = app.buttons["Close"]
+        if close.waitForExistence(timeout: 5) {
+            close.tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        } else {
+            password.typeText(XCUIKeyboardKey.delete.rawValue)
+        }
     }
 
     @MainActor

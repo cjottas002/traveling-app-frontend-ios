@@ -49,6 +49,30 @@ struct AuthRepositoryImplTests {
         await #expect(throws: AuthError.unavailable) { try await repository.login(username: "admin", password: "secret") }
     }
 
+    @Test func registersTheUser() async throws {
+        StubURLProtocol.respond(status: 200, body: #"{"data":{"isRegistered":true},"count":1,"errors":[],"success":true}"#)
+
+        try await repository.register(username: "new", password: "Secret123")
+
+        #expect(StubURLProtocol.lastRequest?.url?.absoluteString == "http://localhost:5090/api/Account/Register")
+        let body = try JSONDecoder().decode([String: String].self, from: StubURLProtocol.lastBody)
+        #expect(body == ["username": "new", "password": "Secret123"])
+    }
+
+    @Test func explainsEveryReasonToRejectTheRegistration() async {
+        StubURLProtocol.respond(status: 400, body: #"{"data":null,"errors":[{"errorMessage":"Uno"},{"errorMessage":"Dos"}]}"#)
+
+        await #expect(throws: AuthError.rejected("Uno\nDos")) {
+            try await repository.register(username: "new", password: "x")
+        }
+    }
+
+    @Test func doesNotTrustARegistrationTheApiDoesNotConfirm() async {
+        StubURLProtocol.respond(status: 200, body: #"{"data":{"isRegistered":false},"errors":[]}"#)
+
+        await #expect(throws: AuthError.unavailable) { try await repository.register(username: "new", password: "Secret123") }
+    }
+
     @Test func isUnavailableWithoutConnection() async {
         StubURLProtocol.fail()
 

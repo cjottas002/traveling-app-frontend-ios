@@ -2,7 +2,7 @@
 
 Aplicacion nativa iOS para la gestion de viajes: busqueda y reserva de hoteles, alquiler de coches, gestion de transportes y catalogo de destinos. Soportara sesion con roles (administrador / cliente) y modo offline con sincronizacion en background.
 
-> **Estado actual:** el proyecto esta dando los primeros pasos. A dia de hoy hay flujo de Splash → Onboarding → Login contra la API → Home placeholder con cierre de sesion, el sistema de design tokens **Meridian** (colores, dimens, tipografia), una bateria inicial de wrappers de UI y la persistencia minima del estado de onboarding. Aun **no** existen persistencia de dominio (Core Data / SwiftData / GRDB), outbox offline, registro ni el resto de pantallas. Este README describe lo que ya esta y deja anotado lo que viene.
+> **Estado actual:** el proyecto esta dando los primeros pasos. A dia de hoy hay flujo de Splash → Onboarding → Login y registro contra la API → Home placeholder con cierre de sesion, el sistema de design tokens **Meridian** (colores, dimens, tipografia), una bateria inicial de wrappers de UI y la persistencia minima del estado de onboarding. Aun **no** existen persistencia de dominio (Core Data / SwiftData / GRDB), outbox offline ni el resto de pantallas. Este README describe lo que ya esta y deja anotado lo que viene.
 
 ## Stack tecnologico
 
@@ -39,12 +39,13 @@ traveling-app/
 │   │   └── Screens/                #   Una carpeta por feature; cada carpeta agrupa N *Screen + 1 ViewModel
 │   │       ├── Splash/             #     SplashScreen
 │   │       ├── Onboarding/         #     OnboardingScreen + OnboardingPageView + OnboardingViewModel + OnboardingPage
-│   │       ├── Auth/               #     LoginScreen + AuthViewModel (Register/ForgotPassword aterrizan aqui)
+│   │       ├── Auth/               #     LoginScreen y RegisterScreen con un AuthViewModel comun, y AuthLayoutView
 │   │       └── Home/               #     HomeScreen (placeholder) + HomeViewModel
 │   ├── Domain/                     # ── Logica de negocio (sin dependencias de framework) ──
 │   │   ├── Model/                  #   Session, AuthError
 │   │   ├── Repository/             #   Protocolos: AuthRepository, SessionRepository
-│   │   └── UseCase/                #   LoginUseCase, LogoutUseCase, RestoreSessionUseCase
+│   │   ├── UseCase/                #   LoginUseCase, RegisterUseCase, LogoutUseCase, RestoreSessionUseCase
+│   │   └── Validation/             #   PasswordPolicy, las mismas reglas que la API
 │   ├── Data/                       # ── Implementacion de repositorios y fuentes de datos ──
 │   │   ├── Repository/             #   AuthRepositoryImpl (API) y SessionRepositoryImpl (Keychain)
 │   │   └── Remote/                 #   APIClient (URLSession), BackendConfiguration, DTO/ y Mapper/
@@ -128,11 +129,12 @@ Cada wrapper consume tokens centralizados de `UI/Theme/AppTheme.swift` (`AppSpac
 Splash -> Onboarding (si no se ha visto) -> Login -> Home
 Splash -> Home (si queda una sesion valida)
 Home   -> Login (al cerrar sesion)
+Login <-> Registro (NavigationStack dentro del login)
 ```
 
 El router se inyecta como environment object en `TravelingAppApp`, asi cualquier vista puede pedir una transicion top-level sin conocer al resto.
 
-> Pendiente: cuando aparezcan flujos anidados (detalle, modales, deep links), el plan es introducir `NavigationStack` con `NavigationPath` tipado dentro de cada feature, manteniendo `AppRouter` para el switch top-level.
+> Los flujos anidados usan un `NavigationStack` dentro de cada feature, como el registro dentro del login. `AppRouter` se queda con el cambio de pantalla principal.
 
 ## Persistencia y autenticacion
 
@@ -158,7 +160,7 @@ Se usa el formato moderno `.xcstrings` (String Catalog) introducido en Xcode 15,
 | Capa | Donde | Herramientas | Estado |
 |---|---|---|---|
 | Unit | `TravelingAppTests/` | Swift Testing (`@Test`, `#expect`) | ViewModels, casos de uso, red, Keychain y navegacion |
-| UI | `TravelingAppUITests/` | XCUITest | Onboarding, login y cierre de sesion, contra una API simulada en el propio test |
+| UI | `TravelingAppUITests/` | XCUITest | Onboarding, login, registro y cierre de sesion, contra una API simulada en el propio test |
 | Integracion | — | — | Pendiente |
 
 Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloques visualmente separados.
@@ -172,7 +174,7 @@ Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloqu
 
 ## Backend
 
-El login necesita el [backend](https://github.com/cjottas002/TravelingApp-Back) en marcha (`make install`). La URL esta en el ajuste de compilacion `BACKEND_BASE_URL`, por defecto `http://localhost:5090`, que sirve para el simulador. En un iPhone fisico hay que cambiarla por la IP del equipo.
+El login y el registro necesitan el [backend](https://github.com/cjottas002/TravelingApp-Back) en marcha (`make install`). La URL esta en el ajuste de compilacion `BACKEND_BASE_URL`, por defecto `http://localhost:5090`, que sirve para el simulador. En un iPhone fisico hay que cambiarla por la IP del equipo.
 
 ## Compilar y ejecutar
 
@@ -212,11 +214,10 @@ Todavia no se han definido variantes `debug` / `release` con bundle identifiers 
 
 ## Roadmap inmediato
 
-1. Registro de usuarios contra la API.
-2. Catalogo de destinos: peticiones con el token y renovacion al caducar.
-3. Decidir e introducir persistencia local (Core Data / SwiftData / GRDB).
-4. Wrappers UI restantes (barra superior, boton de icono, indicador de carga).
-5. Outbox offline + `BGTaskScheduler` para sincronizacion en background.
+1. Catalogo de destinos: peticiones con el token y renovacion al caducar.
+2. Decidir e introducir persistencia local (Core Data / SwiftData / GRDB).
+3. Wrappers UI restantes (barra superior, boton de icono, indicador de carga).
+4. Outbox offline + `BGTaskScheduler` para sincronizacion en background.
 
 ## Autor
 
