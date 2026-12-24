@@ -4,13 +4,13 @@ import Foundation
 struct AppDependencies {
     private let authRepository: AuthRepository
     private let sessionRepository: SessionRepository
+    private let destinationRepository: DestinationRepository
 
-    init(
-        authRepository: AuthRepository = AuthRepositoryImpl(client: APIClient(baseURL: BackendConfiguration.baseURL())),
-        sessionRepository: SessionRepository = SessionRepositoryImpl()
-    ) {
-        self.authRepository = authRepository
-        self.sessionRepository = sessionRepository
+    init() {
+        let client = APIClient(baseURL: BackendConfiguration.baseURL())
+        sessionRepository = SessionRepositoryImpl()
+        authRepository = AuthRepositoryImpl(client: client)
+        destinationRepository = DestinationRepositoryImpl(client: client, sessionRepository: sessionRepository)
     }
 
     var restoreSession: RestoreSessionUseCase {
@@ -25,6 +25,13 @@ struct AppDependencies {
     }
 
     func makeHomeViewModel() -> HomeViewModel {
-        HomeViewModel(restoreSession: restoreSession, logout: LogoutUseCase(sessionRepository: sessionRepository))
+        HomeViewModel(
+            restoreSession: restoreSession,
+            listDestinations: ListDestinationsUseCase(
+                destinationRepository: destinationRepository,
+                sessionRepository: sessionRepository
+            ),
+            logout: LogoutUseCase(sessionRepository: sessionRepository)
+        )
     }
 }

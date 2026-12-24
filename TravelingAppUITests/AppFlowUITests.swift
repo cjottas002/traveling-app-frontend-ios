@@ -36,12 +36,45 @@ final class AppFlowUITests: XCTestCase {
         tap(app.buttons["Log in"])
         XCTAssertTrue(app.staticTexts["admin"].waitForExistence(timeout: 5))
 
+        XCTAssertTrue(app.staticTexts["Oslo, Somewhere · city"].waitForExistence(timeout: 5))
+
         app.terminate()
         app.launch()
         XCTAssertTrue(app.staticTexts["admin"].waitForExistence(timeout: 10))
 
         tap(app.buttons["Log out"])
         XCTAssertTrue(app.textFields["Username"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testExpiredSessionGoesBackToTheLogin() {
+        let app = launchApp(hasSeenOnboarding: true)
+
+        fillLogin(in: app, username: "expired", password: "Secret123")
+        tap(app.buttons["Log in"])
+        XCTAssertTrue(app.alerts["Your session has expired"].waitForExistence(timeout: 5))
+        // iOS may ask to save the password on top of the alert.
+        let notNow = app.buttons["Not Now"]
+        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
+        tap(app.alerts.buttons["Log in"])
+
+        XCTAssertTrue(app.textFields["Username"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDestinationsCanBeRetriedWithoutConnection() {
+        let app = launchApp(hasSeenOnboarding: true)
+        fillLogin(in: app, username: "admin", password: "Secret123")
+        tap(app.buttons["Log in"])
+        XCTAssertTrue(app.staticTexts["Oslo, Somewhere · city"].waitForExistence(timeout: 5))
+
+        backend.stop()
+        app.terminate()
+        app.launch()
+        tap(app.buttons["Try again"])
+        XCTAssertTrue(app.staticTexts["Could not load the destinations"].waitForExistence(timeout: 5))
+
+        tap(app.buttons["Log out"])
     }
 
     @MainActor

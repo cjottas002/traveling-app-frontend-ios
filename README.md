@@ -2,7 +2,7 @@
 
 Aplicacion nativa iOS para la gestion de viajes: busqueda y reserva de hoteles, alquiler de coches, gestion de transportes y catalogo de destinos. Soportara sesion con roles (administrador / cliente) y modo offline con sincronizacion en background.
 
-> **Estado actual:** el proyecto esta dando los primeros pasos. A dia de hoy hay flujo de Splash → Onboarding → Login y registro contra la API → Home placeholder con cierre de sesion, el sistema de design tokens **Meridian** (colores, dimens, tipografia), una bateria inicial de wrappers de UI y la persistencia minima del estado de onboarding. Aun **no** existen persistencia de dominio (Core Data / SwiftData / GRDB), outbox offline ni el resto de pantallas. Este README describe lo que ya esta y deja anotado lo que viene.
+> **Estado actual:** el proyecto esta dando los primeros pasos. A dia de hoy hay flujo de Splash → Onboarding → Login y registro contra la API → Home con la lista de destinos de la API, el sistema de design tokens **Meridian** (colores, dimens, tipografia), una bateria inicial de wrappers de UI y la persistencia minima del estado de onboarding. Aun **no** existen persistencia de dominio (Core Data / SwiftData / GRDB), outbox offline ni el resto de pantallas. Este README describe lo que ya esta y deja anotado lo que viene.
 
 ## Stack tecnologico
 
@@ -40,14 +40,14 @@ traveling-app/
 │   │       ├── Splash/             #     SplashScreen
 │   │       ├── Onboarding/         #     OnboardingScreen + OnboardingPageView + OnboardingViewModel + OnboardingPage
 │   │       ├── Auth/               #     LoginScreen y RegisterScreen con un AuthViewModel comun, y AuthLayoutView
-│   │       └── Home/               #     HomeScreen (placeholder) + HomeViewModel
+│   │       └── Home/               #     HomeScreen (lista de destinos) + DestinationRowView + HomeViewModel
 │   ├── Domain/                     # ── Logica de negocio (sin dependencias de framework) ──
-│   │   ├── Model/                  #   Session, AuthError
-│   │   ├── Repository/             #   Protocolos: AuthRepository, SessionRepository
-│   │   ├── UseCase/                #   LoginUseCase, RegisterUseCase, LogoutUseCase, RestoreSessionUseCase
+│   │   ├── Model/                  #   Session, Destination, AuthError, DestinationError
+│   │   ├── Repository/             #   Protocolos: AuthRepository, SessionRepository, DestinationRepository
+│   │   ├── UseCase/                #   LoginUseCase, RegisterUseCase, LogoutUseCase, RestoreSessionUseCase, ListDestinationsUseCase
 │   │   └── Validation/             #   PasswordPolicy, las mismas reglas que la API
 │   ├── Data/                       # ── Implementacion de repositorios y fuentes de datos ──
-│   │   ├── Repository/             #   AuthRepositoryImpl (API) y SessionRepositoryImpl (Keychain)
+│   │   ├── Repository/             #   AuthRepositoryImpl y DestinationRepositoryImpl (API), SessionRepositoryImpl (Keychain)
 │   │   └── Remote/                 #   APIClient (URLSession), BackendConfiguration, DTO/ y Mapper/
 │   ├── Core/                       # ── Infraestructura transversal ─────────────
 │   │   ├── DI/                     #   AppDependencies: une protocolos e implementaciones
@@ -88,7 +88,7 @@ SwiftUI View -> ViewModel (@Observable) -> UseCase -> Repository (protocol) -> R
                                                                                 └─ Local:  Persistencia (Core Data / SwiftData / GRDB)
 ```
 
-El login ya sigue este recorrido. La persistencia local de dominio esta pendiente.
+El acceso y los destinos ya siguen este recorrido. La persistencia local de dominio esta pendiente.
 
 ## Componentes UI propios
 
@@ -128,7 +128,7 @@ Cada wrapper consume tokens centralizados de `UI/Theme/AppTheme.swift` (`AppSpac
 ```
 Splash -> Onboarding (si no se ha visto) -> Login -> Home
 Splash -> Home (si queda una sesion valida)
-Home   -> Login (al cerrar sesion)
+Home   -> Login (al cerrar sesion o si caduca)
 Login <-> Registro (NavigationStack dentro del login)
 ```
 
@@ -141,10 +141,10 @@ El router se inyecta como environment object en `TravelingAppApp`, asi cualquier
 | Concepto | Estado actual | Plan |
 |---|---|---|
 | Estado de onboarding | `OnboardingStorage` sobre `UserDefaults` | OK para este flag concreto |
-| Sesion | `SessionRepositoryImpl` la guarda en el **Keychain**, solo en el dispositivo. Al arrancar se recupera si el token no ha caducado | Renovar el token durante el uso |
+| Sesion | `SessionRepositoryImpl` la guarda en el **Keychain**, solo en el dispositivo. Al arrancar se recupera si el token no ha caducado; si caduca durante el uso, la app avisa y vuelve al login | Renovarla sin volver a entrar, cuando la API lo permita |
 | Cache offline | **No implementado** | Decidir entre Core Data / SwiftData / GRDB segun deployment target |
 | Outbox offline | **No implementado** | `BGTaskScheduler` para sincronizacion en background |
-| Cliente HTTP | `APIClient` sobre `URLSession` con `async/await` | Enviar el token cuando haya pantallas que lo necesiten |
+| Cliente HTTP | `APIClient` sobre `URLSession` con `async/await`. Envia el token en las peticiones que lo necesitan | — |
 | Roles (`Admin` / `Customer`) | Se guardan con la sesion, sin uso todavia | Condicionaran navegacion y acciones post-login |
 
 ## Internacionalizacion
@@ -160,7 +160,7 @@ Se usa el formato moderno `.xcstrings` (String Catalog) introducido en Xcode 15,
 | Capa | Donde | Herramientas | Estado |
 |---|---|---|---|
 | Unit | `TravelingAppTests/` | Swift Testing (`@Test`, `#expect`) | ViewModels, casos de uso, red, Keychain y navegacion |
-| UI | `TravelingAppUITests/` | XCUITest | Onboarding, login, registro y cierre de sesion, contra una API simulada en el propio test |
+| UI | `TravelingAppUITests/` | XCUITest | Onboarding, login, registro, destinos y cierre de sesion, contra una API simulada en el propio test |
 | Integracion | — | — | Pendiente |
 
 Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloques visualmente separados.
@@ -174,7 +174,7 @@ Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloqu
 
 ## Backend
 
-El login y el registro necesitan el [backend](https://github.com/cjottas002/TravelingApp-Back) en marcha (`make install`). La URL esta en el ajuste de compilacion `BACKEND_BASE_URL`, por defecto `http://localhost:5090`, que sirve para el simulador. En un iPhone fisico hay que cambiarla por la IP del equipo.
+La app necesita el [backend](https://github.com/cjottas002/TravelingApp-Back) en marcha (`make install`). La URL esta en el ajuste de compilacion `BACKEND_BASE_URL`, por defecto `http://localhost:5090`, que sirve para el simulador. En un iPhone fisico hay que cambiarla por la IP del equipo.
 
 ## Compilar y ejecutar
 
@@ -214,7 +214,7 @@ Todavia no se han definido variantes `debug` / `release` con bundle identifiers 
 
 ## Roadmap inmediato
 
-1. Catalogo de destinos: peticiones con el token y renovacion al caducar.
+1. Detalle de destino y, para `Admin`, crear, editar y borrar.
 2. Decidir e introducir persistencia local (Core Data / SwiftData / GRDB).
 3. Wrappers UI restantes (barra superior, boton de icono, indicador de carga).
 4. Outbox offline + `BGTaskScheduler` para sincronizacion en background.
