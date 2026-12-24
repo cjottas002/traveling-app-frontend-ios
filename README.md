@@ -2,7 +2,7 @@
 
 Aplicacion nativa iOS para la gestion de viajes: busqueda y reserva de hoteles, alquiler de coches, gestion de transportes y catalogo de destinos. Soportara sesion con roles (administrador / cliente) y modo offline con sincronizacion en background.
 
-> **Estado actual:** el proyecto esta dando los primeros pasos. A dia de hoy hay flujo de Splash → Onboarding → Login (mock) → Home placeholder, el sistema de design tokens **Meridian** (colores, dimens, tipografia), una bateria inicial de wrappers de UI y la persistencia minima del estado de onboarding. Aun **no** existen capa de red real, persistencia de dominio (Core Data / SwiftData / GRDB), outbox offline, modulos de feature reales, ni las capas `Domain/` y `Data/`, que se crearan con el primer codigo que las necesite. Este README describe lo que ya esta y deja anotado lo que viene.
+> **Estado actual:** el proyecto esta dando los primeros pasos. A dia de hoy hay flujo de Splash → Onboarding → Login contra la API → Home placeholder con cierre de sesion, el sistema de design tokens **Meridian** (colores, dimens, tipografia), una bateria inicial de wrappers de UI y la persistencia minima del estado de onboarding. Aun **no** existen persistencia de dominio (Core Data / SwiftData / GRDB), outbox offline, registro ni el resto de pantallas. Este README describe lo que ya esta y deja anotado lo que viene.
 
 ## Stack tecnologico
 
@@ -14,7 +14,9 @@ Aplicacion nativa iOS para la gestion de viajes: busqueda y reserva de hoteles, 
 | Swift Concurrency (`async/await`) | iOS 15+ | Operaciones asincronas en ViewModels |
 | Swift Testing (`@Test`) | Xcode 16+ | Unit tests |
 | XCTest / XCUITest | — | UI tests |
-| UserDefaults | — | Estado de onboarding (provisional, ver tabla de pendientes) |
+| URLSession | — | Cliente HTTP de la API |
+| Keychain | — | Sesion del usuario |
+| UserDefaults | — | Estado de onboarding |
 | Localizable.xcstrings | — | Catalogo de strings (i18n) |
 | Swift Package Manager | — | Gestion de dependencias (sin paquetes externos a dia de hoy) |
 | Xcode | 16+ | IDE / build system |
@@ -26,8 +28,9 @@ Arquitectura: **Clean Architecture + MVVM** con separacion estricta en cuatro ca
 ```
 traveling-app/
 ├── TravelingApp.xcodeproj/         # Proyecto Xcode (synchronized file system groups)
+├── Config/Info.plist               # URL de la API y permiso de red local; el resto de claves las genera Xcode
 ├── TravelingApp/
-│   ├── TravelingAppApp.swift       # @main - inyecta AppRouter, OnboardingStorage y el tema
+│   ├── TravelingAppApp.swift       # @main - inyecta AppRouter, OnboardingStorage, AppDependencies y el tema
 │   ├── UI/                         # ── Capa de presentacion ────────────────────
 │   │   ├── Navigation/             #   AppRouter (@Observable) + AppRootView (switch)
 │   │   ├── Theme/                  #   AppTheme (paleta Meridian light/dark, dimens, radii) + AppTypography
@@ -37,21 +40,16 @@ traveling-app/
 │   │       ├── Splash/             #     SplashScreen
 │   │       ├── Onboarding/         #     OnboardingScreen + OnboardingPageView + OnboardingViewModel + OnboardingPage
 │   │       ├── Auth/               #     LoginScreen + AuthViewModel (Register/ForgotPassword aterrizan aqui)
-│   │       └── Home/               #     HomeScreen (placeholder)
-│   ├── Domain/  (pendiente)        # ── Logica de negocio (sin dependencias de framework) ──
-│   │   ├── Model/                  #   Entidades de dominio (struct/enum, value types)
-│   │   ├── UseCase/                #   Casos de uso (un struct/class por accion del usuario)
-│   │   ├── Repository/             #   Interfaces (protocolos) consumidas por los UseCases
-│   │   └── Validation/             #   Reglas de validacion reutilizables
-│   ├── Data/    (pendiente)        # ── Implementacion de repositorios y fuentes de datos ──
-│   │   ├── Repository/             #   *RepositoryImpl que implementan los protocolos del Domain
-│   │   ├── Remote/                 #   APIClient (URLSession), DTOs, services + Mapper/ DTO ↔ Model
-│   │   │   └── Mapper/
-│   │   ├── Local/                  #   Persistencia (Core Data / SwiftData / GRDB por decidir) + Mapper/
-│   │   │   ├── Entity/
-│   │   │   └── Mapper/
-│   │   └── Util/                   #   Helpers de la capa de datos (parsers, network checker, etc.)
+│   │       └── Home/               #     HomeScreen (placeholder) + HomeViewModel
+│   ├── Domain/                     # ── Logica de negocio (sin dependencias de framework) ──
+│   │   ├── Model/                  #   Session, AuthError
+│   │   ├── Repository/             #   Protocolos: AuthRepository, SessionRepository
+│   │   └── UseCase/                #   LoginUseCase, LogoutUseCase, RestoreSessionUseCase
+│   ├── Data/                       # ── Implementacion de repositorios y fuentes de datos ──
+│   │   ├── Repository/             #   AuthRepositoryImpl (API) y SessionRepositoryImpl (Keychain)
+│   │   └── Remote/                 #   APIClient (URLSession), BackendConfiguration, DTO/ y Mapper/
 │   ├── Core/                       # ── Infraestructura transversal ─────────────
+│   │   ├── DI/                     #   AppDependencies: une protocolos e implementaciones
 │   │   └── Storage/                #   OnboardingStorage (UserDefaults)
 │   ├── Resources/
 │   │   └── Localizable.xcstrings   # Catalogo de strings (en y es)
@@ -65,8 +63,7 @@ traveling-app/
 - `Domain/` no depende de **nada** (ni SwiftUI, ni `Data`, ni `UI`). Solo `Foundation`.
 - `Data/` depende de `Domain/` (implementa sus protocolos) y de frameworks de infra (Foundation, URLSession, persistencia).
 - `UI/` depende de `Domain/` (consume UseCases) y de `Core/`. Nunca importa nada de `Data/` directamente.
-- `Core/` no depende de `Domain` ni `Data`; expone utilidades neutras.
-- La composicion del grafo (que implementacion concreta de `Repository` se inyecta) vivira en `TravelingAppApp.swift` o en un `Core/DI/` cuando crezca.
+- `Core/` expone utilidades neutras. La excepcion es `Core/DI/AppDependencies`, que conoce todas las capas para unir cada protocolo con su implementacion.
 
 ### Convencion de nombres
 
@@ -82,7 +79,7 @@ traveling-app/
 | Entidad local | `*Entity.swift` | `UserEntity` |
 | Mapper | `*Mapper.swift` | `UserMapper` |
 
-### Flujo de datos (objetivo)
+### Flujo de datos
 
 ```
 SwiftUI View -> ViewModel (@Observable) -> UseCase -> Repository (protocol) -> RepositoryImpl
@@ -90,7 +87,7 @@ SwiftUI View -> ViewModel (@Observable) -> UseCase -> Repository (protocol) -> R
                                                                                 └─ Local:  Persistencia (Core Data / SwiftData / GRDB)
 ```
 
-Hoy los ViewModels mantienen el estado y simulan llamadas; cuando se introduzcan los UseCases y los Repository, los ViewModels solo invocaran al caso de uso y trataran su resultado.
+El login ya sigue este recorrido. La persistencia local de dominio esta pendiente.
 
 ## Componentes UI propios
 
@@ -128,7 +125,9 @@ Cada wrapper consume tokens centralizados de `UI/Theme/AppTheme.swift` (`AppSpac
 `AppRouter` es un `@Observable` con un enum `Destination` (`splash`, `onboarding`, `login`, `home`). `AppRootView` hace `switch` sobre el destino y aplica una transicion `.opacity` con `.easeInOut`.
 
 ```
-Splash -> { Onboarding (si no se ha visto) | Login } -> Home
+Splash -> Onboarding (si no se ha visto) -> Login -> Home
+Splash -> Home (si queda una sesion valida)
+Home   -> Login (al cerrar sesion)
 ```
 
 El router se inyecta como environment object en `TravelingAppApp`, asi cualquier vista puede pedir una transicion top-level sin conocer al resto.
@@ -140,11 +139,11 @@ El router se inyecta como environment object en `TravelingAppApp`, asi cualquier
 | Concepto | Estado actual | Plan |
 |---|---|---|
 | Estado de onboarding | `OnboardingStorage` sobre `UserDefaults` | OK para este flag concreto |
-| Token de sesion | **No implementado** | Guardar en **Keychain** (no en UserDefaults) |
+| Sesion | `SessionRepositoryImpl` la guarda en el **Keychain**, solo en el dispositivo. Al arrancar se recupera si el token no ha caducado | Renovar el token durante el uso |
 | Cache offline | **No implementado** | Decidir entre Core Data / SwiftData / GRDB segun deployment target |
 | Outbox offline | **No implementado** | `BGTaskScheduler` para sincronizacion en background |
-| Cliente HTTP | **No implementado** (`AuthViewModel` simula con `Task.sleep`) | `URLSession` con `async/await` y un `APIClient` propio |
-| Roles (`Admin` / `Customer`) | **No implementado** | Condicionara navegacion y acciones post-login |
+| Cliente HTTP | `APIClient` sobre `URLSession` con `async/await` | Enviar el token cuando haya pantallas que lo necesiten |
+| Roles (`Admin` / `Customer`) | Se guardan con la sesion, sin uso todavia | Condicionaran navegacion y acciones post-login |
 
 ## Internacionalizacion
 
@@ -158,8 +157,8 @@ Se usa el formato moderno `.xcstrings` (String Catalog) introducido en Xcode 15,
 
 | Capa | Donde | Herramientas | Estado |
 |---|---|---|---|
-| Unit | `TravelingAppTests/` | Swift Testing (`@Test`, `#expect`) | ViewModels, navegacion y estado del onboarding |
-| UI | `TravelingAppUITests/` | XCUITest | Onboarding, login y campo de contraseña |
+| Unit | `TravelingAppTests/` | Swift Testing (`@Test`, `#expect`) | ViewModels, casos de uso, red, Keychain y navegacion |
+| UI | `TravelingAppUITests/` | XCUITest | Onboarding, login y cierre de sesion, contra una API simulada en el propio test |
 | Integracion | — | — | Pendiente |
 
 Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloques visualmente separados.
@@ -170,6 +169,10 @@ Estructura de tests siempre con patron **AAA** (Arrange / Act / Assert) en bloqu
 - Deployment target: **iOS 18.0**, en la app y en los tests.
 - Swift **5.0+**.
 - Simulador o dispositivo fisico con iOS 18 o superior.
+
+## Backend
+
+El login necesita el [backend](https://github.com/cjottas002/TravelingApp-Back) en marcha (`make install`). La URL esta en el ajuste de compilacion `BACKEND_BASE_URL`, por defecto `http://localhost:5090`, que sirve para el simulador. En un iPhone fisico hay que cambiarla por la IP del equipo.
 
 ## Compilar y ejecutar
 
@@ -209,12 +212,11 @@ Todavia no se han definido variantes `debug` / `release` con bundle identifiers 
 
 ## Roadmap inmediato
 
-1. Capa `Core/Network/` con `APIClient` sobre `URLSession` + `async/await`.
-2. Capa `Data/` con `Repository` por feature y mappers DTO ↔ dominio.
-3. Conectar `AuthViewModel` a la API real y mover el token a **Keychain**.
-4. Decidir e introducir persistencia local (Core Data / SwiftData / GRDB).
-5. Wrappers UI restantes (barra superior, boton de icono, indicador de carga).
-6. Outbox offline + `BGTaskScheduler` para sincronizacion en background.
+1. Registro de usuarios contra la API.
+2. Catalogo de destinos: peticiones con el token y renovacion al caducar.
+3. Decidir e introducir persistencia local (Core Data / SwiftData / GRDB).
+4. Wrappers UI restantes (barra superior, boton de icono, indicador de carga).
+5. Outbox offline + `BGTaskScheduler` para sincronizacion en background.
 
 ## Autor
 

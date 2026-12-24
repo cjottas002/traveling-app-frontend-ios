@@ -17,15 +17,28 @@ final class AuthViewModel {
         !password.isEmpty
     }
 
-    /// Performs the login request. This will be wired to a real auth use
-    /// case (`Domain/UseCase/LoginUseCase.swift`) once the domain/data layers
-    /// land; for now it emulates a successful call.
+    private let loginUseCase: LoginUseCase
+
+    init(login: LoginUseCase) {
+        loginUseCase = login
+    }
+
+    /// Devuelve si se ha iniciado sesion; si no, `errorMessage` explica el motivo.
     func login() async -> Bool {
-        guard isLoginEnabled else { return false }
+        guard isLoginEnabled, !isLoading else { return false }
+
         isLoading = true
-        defer { isLoading = false }
-        try? await Task.sleep(for: .milliseconds(400))
         errorMessage = nil
-        return true
+        defer { isLoading = false }
+
+        do {
+            try await loginUseCase(username: username.trimmingCharacters(in: .whitespaces), password: password)
+            return true
+        } catch AuthError.rejected(let message) {
+            errorMessage = message
+        } catch {
+            errorMessage = String(localized: "login_failed")
+        }
+        return false
     }
 }

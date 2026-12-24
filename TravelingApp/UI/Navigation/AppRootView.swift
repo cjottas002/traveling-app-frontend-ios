@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Root container that swaps the visible feature based on the `AppRouter`
-/// state. The first time the app runs it enters at `Splash` and decides
-/// `Onboarding` / `Login` from there; on subsequent launches, once onboarding
-/// is complete, it goes straight to `Login`.
+/// Contenedor raiz: muestra la pantalla que indica `AppRouter`. Tras el
+/// `Splash` va al `Onboarding` la primera vez, a `Home` si queda una sesion
+/// valida y, si no, al `Login`.
 struct AppRootView: View {
+    let dependencies: AppDependencies
+
     @Environment(AppRouter.self) private var router
     @Environment(OnboardingStorage.self) private var onboardingStorage
     @Environment(\.appColors) private var colors
@@ -16,11 +17,7 @@ struct AppRootView: View {
             switch router.destination {
             case .splash:
                 SplashScreen {
-                    if onboardingStorage.hasSeenOnboarding {
-                        router.go(to: .login)
-                    } else {
-                        router.go(to: .onboarding)
-                    }
+                    router.go(to: firstDestination)
                 }
                 .transition(.opacity)
 
@@ -29,14 +26,19 @@ struct AppRootView: View {
                     .transition(.opacity)
 
             case .login:
-                LoginScreen()
+                LoginScreen(viewModel: dependencies.makeAuthViewModel())
                     .transition(.opacity)
 
             case .home:
-                HomeScreen()
+                HomeScreen(viewModel: dependencies.makeHomeViewModel())
                     .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.35), value: router.destination)
+    }
+
+    private var firstDestination: AppRouter.Destination {
+        guard onboardingStorage.hasSeenOnboarding else { return .onboarding }
+        return dependencies.restoreSession() == nil ? .login : .home
     }
 }

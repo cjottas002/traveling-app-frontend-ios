@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import TravelingApp
 
@@ -26,7 +27,7 @@ struct AuthViewModelTests {
     }
 
     @Test func loginClearsThePreviousError() async {
-        let viewModel = makeViewModel(username: "admin", password: "secret")
+        let viewModel = makeViewModel()
         viewModel.errorMessage = "Error"
 
         let isLoggedIn = await viewModel.login()
@@ -36,8 +37,32 @@ struct AuthViewModelTests {
         #expect(!viewModel.isLoading)
     }
 
-    private func makeViewModel(username: String, password: String) -> AuthViewModel {
-        let viewModel = AuthViewModel()
+    @Test func showsTheReasonSentByTheApi() async {
+        let viewModel = makeViewModel(result: .failure(AuthError.rejected("Usuario o contraseña incorrectos")))
+
+        let isLoggedIn = await viewModel.login()
+
+        #expect(!isLoggedIn)
+        #expect(viewModel.errorMessage == "Usuario o contraseña incorrectos")
+        #expect(!viewModel.isLoading)
+    }
+
+    @Test func showsAGenericMessageWithoutConnection() async {
+        let viewModel = makeViewModel(result: .failure(AuthError.unavailable))
+
+        let isLoggedIn = await viewModel.login()
+
+        #expect(!isLoggedIn)
+        #expect(viewModel.errorMessage == String(localized: "login_failed"))
+    }
+
+    private func makeViewModel(
+        username: String = "admin",
+        password: String = "secret",
+        result: Result<Session, Error> = .success(SessionMother.session())
+    ) -> AuthViewModel {
+        let login = LoginUseCase(authRepository: FakeAuthRepository(result: result), sessionRepository: FakeSessionRepository())
+        let viewModel = AuthViewModel(login: login)
         viewModel.username = username
         viewModel.password = password
         return viewModel

@@ -3,8 +3,12 @@ import SwiftUI
 struct LoginScreen: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.appColors) private var colors
-    @State private var viewModel = AuthViewModel()
+    @State private var viewModel: AuthViewModel
     @State private var showAvailableSoon = false
+
+    init(viewModel: AuthViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -101,7 +105,7 @@ struct LoginScreen: View {
 }
 
 #Preview("Login") {
-    LoginScreen()
+    LoginScreen(viewModel: AppDependencies().makeAuthViewModel())
         .environment(AppRouter())
         .travelingAppTheme()
 }
